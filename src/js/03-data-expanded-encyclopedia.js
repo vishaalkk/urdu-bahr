@@ -63,6 +63,7 @@ const URDUPOETRY_DATA = /*@@URDUPOETRY_DATA@@*/;
 const WORD_ASCII_MAP = /*@@WORD_ASCII_MAP@@*/;
 const KI_NEXT = /*@@KI_NEXT@@*/;
 const HOMOGRAPH_CTX = /*@@HOMOGRAPH_CTX@@*/;   // a spelling read two ways and the neighbour that settles it (scripts/build_app.py)
+const IZ_NEVER_NEXT = /*@@IZ_NEVER_NEXT@@*/;   // words that follow an iẓāfat word in none of Fran's verses (scripts/build_app.py)
 const ROMAN_FALLBACK = /*@@ROMAN_FALLBACK@@*/;
 const COLLOCATIONS = /*@@COLLOCATIONS@@*/;
 /* Persian words (scripts/build_fa_lexicon.js): {key: [Roman, Devanagari, times seen]}, for Fārsī lines only (faWordScripts) */

@@ -5,11 +5,11 @@
     "meter.top3": 95.57,
     "meter.pasted1": 91.88,
     "meter.pasted3": 95.57,
-    "verbatim.roman": 99.32,
-    "verbatim.hindi": 99.23,
-    "typed.romanWord": 74.53,
-    "typed.hindiWord": 74.43,
-    "typed.romanLine": 33.21
+    "verbatim.roman": 99.4,
+    "verbatim.hindi": 99.32,
+    "typed.romanWord": 76.32,
+    "typed.hindiWord": 76.22,
+    "typed.romanLine": 40.46
   },
   "mir": {
     "lines": 3110,
@@ -17,10 +17,10 @@
     "meter.top3": 98.78,
     "meter.pasted1": 94.47,
     "meter.pasted3": 98.78,
-    "verbatim.roman": 98.59,
-    "verbatim.hindi": 98.59,
-    "typed.romanWord": 77.81,
-    "typed.hindiWord": 77.81,
-    "typed.romanLine": 36.3
+    "verbatim.roman": 98.84,
+    "verbatim.hindi": 98.84,
+    "typed.romanWord": 80.04,
+    "typed.hindiWord": 80.04,
+    "typed.romanLine": 46.08
   }
 }

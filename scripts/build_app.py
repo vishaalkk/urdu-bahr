@@ -223,6 +223,27 @@ for _u, _rc in _hg_read.items():
             if _r != _top and sum(_c.values()) >= 3 and _k >= 0.8 * sum(_c.values()):
                 HOMOGRAPH_CTX.setdefault(_u, {}).setdefault(_side, {})[_nb] = _r
 
+# IZ_NEVER_NEXT: Urdu has no zer in plain script, so a word's -e is a guess. An iẓāfat is followed by a noun or adjective, never by
+# hai, meñ, kī, nahīñ, bhar ...: the words seen 5+ times after some word in Fran's verses and never after one read with -e. Read by
+# wordAscii / izBarred (src/js/01-engine.js, outside the engine block): the guess is not made before them or at a line's end.
+_iz_after = {}
+for _g in EXERCISES + GHALIB_EXT + MIR_EXT + IQBAL + OTHERS_WORDS:
+    if _g.get('source') == 'rekhta_only':
+        continue
+    for _li, _l in enumerate(_g['lines']):
+        if _g.get('fran_lines') is not None and _li not in _g['fran_lines']:
+            continue
+        _uw, _aw = _l['ur'].split(), _l['ascii'].split()
+        if len(_uw) != len(_aw):
+            _aw = _split_hyphens(_aw)
+        if len(_uw) != len(_aw):
+            continue
+        for _i in range(len(_uw) - 1):
+            _slot = _iz_after.setdefault(_lex_key(_uw[_i + 1]), [0, 0])
+            _slot[0] += 1
+            _slot[1] += 1 if re.search(r'-(e|ye)$', _aw[_i]) else 0
+IZ_NEVER_NEXT = sorted(_k for _k, (_n, _iz) in _iz_after.items() if _n >= 5 and _iz == 0)
+
 # Load Sean Pue AST transliteration parser scripts
 with open('pritchett_scripts/urdu_parser_data.js', 'r', encoding='utf-8') as f:
     pue_ur_js = f.read()
@@ -441,6 +462,7 @@ substitutions = {
     'WORD_ASCII_MAP': json.dumps(WORD_ASCII_MAP, ensure_ascii=False),
     'KI_NEXT': json.dumps(KI_NEXT, ensure_ascii=False),
     'HOMOGRAPH_CTX': json.dumps(HOMOGRAPH_CTX, ensure_ascii=False),
+    'IZ_NEVER_NEXT': json.dumps(IZ_NEVER_NEXT, ensure_ascii=False, separators=(',', ':')),
     'ROMAN_FALLBACK': _dumps_json(ROMAN_FALLBACK),
     'TYPING_COSTS': _dumps_json(TYPING_COSTS),
     'WORD_FREQ': _dumps_json(WORD_FREQ),

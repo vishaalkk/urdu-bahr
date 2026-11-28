@@ -402,7 +402,7 @@ function urduWordReading(word, literal, prev, next){
     if(r) return wrap(r);
   }
   let r = null;
-  const known = (!literal && typeof ctxReading === 'function' && wordAscii(core, false) && ctxReading(core, prev, next)) || wordAscii(core, literal);   // میں: maiñ or meñ by its neighbours
+  const known = (!literal && typeof ctxReading === 'function' && wordAscii(core, false) && ctxReading(core, prev, next)) || wordAscii(core, literal, next);   // میں: maiñ or meñ by its neighbours
   if(known) r = viaAscii(known, 'known');
   const listed = w => { const a = wordAscii(w, false); if(a) return a; const p = poetsUrduIndex().get(lexKey(w)); return p ? p.a : null; };
   if(!r){ const p = poetsUrduIndex().get(lexKey(core)); if(p) r = viaAscii(p.a, 'poets'); }

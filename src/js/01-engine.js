@@ -954,7 +954,7 @@ let _wordAsciiNorm = null;
 /* lexKey drops the iẓāfat zer (and the hamza on ہ), so حسرتِ and حسرت share a key.
    Keep their spellings apart: {plain, iz, first}. A line typed WITH diacritics is taken
    literally (a word gets the iẓāfat spelling only if it carries the mark); a line with
-   none can't show iẓāfat at all, so it keeps the first spelling the corpus gave. */
+   none can't show iẓāfat at all, so it takes the plain spelling (the -e one with its -e dropped when the corpus only has the word with an iẓāfat). */
 const IZ_MARK = /[ِٔ]$/;
 function wordAsciiNormMap(){
   if(_wordAsciiNorm) return _wordAsciiNorm;
@@ -970,9 +970,17 @@ function wordAsciiNormMap(){
   return _wordAsciiNorm;
 }
 const HAS_MARKS = /[\u064B-\u065F\u0670]/;
-function wordAscii(w, literal){
+/* Where an iẓāfat can follow: a written zer is read as written; with none, the word's -e spelling only where the corpus has an iẓāfat
+   word before the NEXT word (a noun or adjective), never at a line's end or before a word that in Fran's verses never follows one (hai, meñ,
+   kī, nahīñ, bhar: IZ_NEVER_NEXT, scripts/build_app.py). next: the following word, null at the line's end, undefined when the caller has no
+   line (the plain spelling then: an unwritten zer is not read in). */
+function izBarred(next){ return next == null || (typeof IZ_NEVER_NEXT !== 'undefined' && IZ_NEVER_NEXT.indexOf(lexKey(next).replace(/[^؀-ۿݐ-ݿ]/g, '')) >= 0); }
+function wordAscii(w, literal, next){
   const e = wordAsciiNormMap()[lexKey(w)]; if(!e) return null;
-  if(!literal) return e.first;
+  if(!literal){
+    if(next !== undefined && !izBarred(next)) return e.first;   // the corpus's first spelling, -e or not
+    return e.plain || (e.iz ? e.iz.replace(/-e$/, '') : e.first);
+  }
   if(IZ_MARK.test(w.normalize('NFC'))) return e.iz || (e.plain && !/-e$/.test(e.plain) ? e.plain + '-e' : e.plain) || null;
   return e.plain || (e.iz ? e.iz.replace(/-e$/, '') : null);
 }
@@ -1002,12 +1010,13 @@ function urduLineToAscii(urLine){
   const literal = HAS_MARKS.test(urLine);
   const out = parts.map((w, i) => {
     if(/^\s*$/.test(w)) return w;
-    let a = wordAscii(w, literal);
-    if(a && !literal){ const k = wi.indexOf(i), c = ctxReading(w, k ? words[k - 1] : null, k < words.length - 1 ? words[k + 1] : null);
+    const k = wi.indexOf(i), next = k < words.length - 1 ? words[k + 1] : null;
+    let a = wordAscii(w, literal, next);
+    if(a && !literal){ const c = ctxReading(w, k ? words[k - 1] : null, next);
       if(c) a = /-e$/.test(a) && !/-e$/.test(c) ? c + '-e' : c; }
     if(a){
       if(!literal){
-        const e = wordAsciiNormMap()[lexKey(w)], want = izWanted(words, wi.indexOf(i));
+        const e = wordAsciiNormMap()[lexKey(w)], want = izWanted(words, k);
         if(e && want != null){
           const plain = e.plain || (e.iz ? e.iz.replace(/-e$/, '') : null);
           if(want) a = e.iz || (plain && !/[aeiou]$/.test(plain) ? plain + '-e' : plain) || a;
