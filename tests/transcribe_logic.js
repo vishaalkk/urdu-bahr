@@ -27,7 +27,8 @@ ok(same === LINES.length, `Transcribe agrees with Scan on ${same}/${LINES.length
 const pc = (w, i, h) => run(`casualPiece(${J(w)}, ${i}, ${h}, '', '')`).tier;
 ok(pc('ishq', 0, false) === 'known', 'ishq is known');
 ok(pc('makhfiya', 0, false) === 'guess', 'makhfiya is a guess');
-ok(pc('ʿālam', 0, false) === 'typed', 'a marked word is typed');
+ok(pc('ʿālam', 0, false) === 'known', 'a marked word the lists spell is known');
+ok(pc('ṭhaṭhaṛāṭ', 0, false) === 'typed', 'a marked word no list has is typed');
 ok(pc('e', 1, true) === 'conn', 'e after a hyphen is a joiner');
 const m1 = build('raazdaar-e-kunto makhfiya');
 ok(m1.lines[0].words.length === 2, 'two words');

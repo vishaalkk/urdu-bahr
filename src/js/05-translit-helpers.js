@@ -286,18 +286,18 @@ const SOUND_TYPED = {
   'ai': [['ai', 0], ['ay', 0.3], ['e', 0.4], ['ae', 0.4], ['ei', 0.4]],
   'o': [['o', 0], ['oo', 0.5], ['u', 0.45], ['ou', 0.5], ['au', 0.6], ['ow', 0.6]],
   'au': [['au', 0], ['ou', 0.3], ['aw', 0.3], ['o', 0.4], ['ow', 0.4]],
-  'ḳh': [['kh', 0], ['x', 0.1], ['k', 0.8]], 'ġh': [['gh', 0], ['g', 0.35]], 'q': [['q', 0], ['k', 0.35]], 'k': [['k', 0], ['q', 0.6], ['c', 0.6]],
+  'ḳh': [['ḳh', 0], ['kh', 0], ['x', 0.1], ['k', 0.8]], 'ġh': [['ġh', 0], ['gh', 0], ['g', 0.35]], 'q': [['q', 0], ['k', 0.35]], 'k': [['k', 0], ['q', 0.6], ['c', 0.6]],
   'kh': [['kh', 0], ['k', 0.5]], 'gh': [['gh', 0], ['g', 0.5]], 'ph': [['ph', 0], ['f', 0.3]], 'f': [['f', 0], ['ph', 0.4]],
   'bh': [['bh', 0], ['b', 0.5]], 'th': [['th', 0], ['t', 0.5]], 'dh': [['dh', 0], ['d', 0.5]], 'jh': [['jh', 0], ['j', 0.5]],
   'chh': [['chh', 0], ['ch', 0.35], ['cch', 0.2], ['c', 0.7]], 'ch': [['ch', 0], ['c', 0.5]], 'sh': [['sh', 0], ['s', 0.6]], 'zh': [['zh', 0], ['z', 0.4], ['j', 0.5]],
-  'ṭ': [['T', 0], ['t', 0.3]], 'ṭh': [['Th', 0], ['th', 0.3], ['t', 0.7]], 't̤': [['t', 0], ['T', 0.6]], 't': [['t', 0], ['T', 0.7]],
-  'ḍ': [['D', 0], ['d', 0.3]], 'ḍh': [['Dh', 0], ['dh', 0.3]], 'd': [['d', 0], ['D', 0.7]],
-  'ṛ': [['R', 0], ['D', 0.05], ['r', 0.3], ['d', 0.35]], 'ṛh': [['Rh', 0], ['Dh', 0.05], ['rh', 0.3], ['dh', 0.35]], 'r': [['r', 0], ['R', 0.7]],
-  'ṡ': [['s', 0], ['S', 0.2]], 'ṣ': [['s', 0], ['S', 0.2]], 's': [['s', 0], ['S', 0.5]],
-  'ż': [['z', 0], ['Z', 0.2], ['j', 0.6]], 'ẓ': [['z', 0], ['Z', 0.2], ['j', 0.6]], 'z̤': [['z', 0], ['Z', 0.2], ['j', 0.6]], 'z': [['z', 0], ['Z', 0.5], ['j', 0.6]],
-  'ḥ': [['h', 0], ['H', 0.1]], 'h': [['h', 0], ['H', 0.5]], 'h̥': [['h', 0]],
-  'ʿ': [["'", 0], ['.', 0]], 'ʾ': [["'", 0], ['.', 0], ['y', 0.15], ['i', 0.4]],
-  'ñ': [['n', 0], ['N', 0], ['m', 0.5]], 'n': [['n', 0], ['N', 0.5], ['m', 0.5]],
+  'ṭ': [['ṭ', 0], ['T', 0], ['t', 0.3]], 'ṭh': [['ṭh', 0], ['Th', 0], ['th', 0.3], ['t', 0.7]], 't̤': [['t', 0], ['T', 0.6]], 't': [['t', 0], ['T', 0.7]],
+  'ḍ': [['ḍ', 0], ['D', 0], ['d', 0.3]], 'ḍh': [['ḍh', 0], ['Dh', 0], ['dh', 0.3]], 'd': [['d', 0], ['D', 0.7]],
+  'ṛ': [['ṛ', 0], ['R', 0], ['D', 0.05], ['r', 0.3], ['d', 0.35]], 'ṛh': [['ṛh', 0], ['Rh', 0], ['Dh', 0.05], ['rh', 0.3], ['dh', 0.35]], 'r': [['r', 0], ['R', 0.7]],
+  'ṡ': [['ṡ', 0], ['s', 0], ['S', 0.2]], 'ṣ': [['ṣ', 0], ['s', 0], ['S', 0.2]], 's': [['s', 0], ['S', 0.5]],
+  'ż': [['ż', 0], ['ẕ', 0], ['z', 0], ['Z', 0.2], ['j', 0.6]], 'ẓ': [['ẓ', 0], ['z', 0], ['Z', 0.2], ['j', 0.6]], 'z̤': [['z', 0], ['Z', 0.2], ['j', 0.6]], 'z': [['z', 0], ['Z', 0.5], ['j', 0.6]],
+  'ḥ': [['ḥ', 0], ['h', 0], ['H', 0.1]], 'h': [['h', 0], ['H', 0.5]], 'h̥': [['h', 0]],
+  'ʿ': [['ʿ', 0], ["'", 0], ['.', 0]], 'ʾ': [['ʾ', 0], ["'", 0], ['.', 0], ['y', 0.15], ['i', 0.4]],
+  'ñ': [['ñ', 0], ['n', 0], ['N', 0], ['m', 0.5]], 'n': [['n', 0], ['N', 0.5], ['m', 0.5]],
   'v': [['v', 0], ['w', 0], ['u', 0.6]], 'y': [['y', 0], ['i', 0.3], ['e', 0.5]], 'j': [['j', 0], ['z', 0.7]]
 };
 /* a sound the typist left out */
@@ -318,6 +318,7 @@ function soundDropped(C, j) {
 function letterAdded(T, i) {
   const ch = T[i], prevT = T[i - 1];
   if (ch === "'" || ch === '.') return 0;
+  if (ch === 'ʿ' || ch === 'ʾ') return 0.1;                          // Rekhta's ʿain / hamza mark, which a list spelling may not write
   if (ch === prevT && !/[aeiouh]/.test(ch)) return 0.4;              // a consonant typed twice (not the h of chh: chhup is not chup)
   if (/[aiue]/.test(ch) && prevT && !/[aeiou]/i.test(prevT) && T[i + 1] && !/[aeiou]/i.test(T[i + 1])) return 0.4;   // a short vowel added (fikar, subah)
   if (/[aeiou]/.test(ch) && i === T.length - 1) return 1.2;          // a final vowel added: an ending, not a spelling
@@ -411,7 +412,7 @@ function typedCost(piece, C) {
 function consonantSkeleton(s) { return casualKey(s, 2).replace(/[aeiouy]/g, '').replace(/h/g, '').replace(/(.)\1+/g, '$1'); }
 /* the typed word's keys with the casual spellings undone */
 function typedKeys(t) {
-  const keys = new Set([t.toLowerCase()]);
+  const keys = new Set([t.toLowerCase(), t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')]);   // Rekhta's dots are evidence for the cost, not for the key
   const alt = (re, to) => [...keys].forEach(k => { const v = k.replace(re, to); if (v !== k) keys.add(v); });
   alt(/ai/g, 'e'); alt(/au|ou|ow/g, 'o'); alt(/e(?=h)/g, 'a'); alt(/a$/, 'ah'); alt(/([aeiou])y(?=[aeiou])/g, '$1');
   alt(/x/g, 'kh'); alt(/g(?!h)/g, 'gh'); alt(/k(?!h)/g, 'q'); alt(/f/g, 'ph'); alt(/j/g, 'z'); alt(/^kh(?=[aeiou])/, 'khv');
@@ -930,7 +931,14 @@ function casualPiece(piece, i, tokHasHyphen, prev, next) {
   if (cleanApos === 'buad' || cleanApos === 'buwad') return { s: 'buvad', tier: 'known' };
   if (CASUAL_ALIAS[piece] || CASUAL_ALIAS[plain]) return { s: CASUAL_ALIAS[piece] || CASUAL_ALIAS[plain], tier: 'known' };
   const apos = /['’]/.test(piece.slice(1, -1));   // an apostrophe inside a word marks an ʿain or a hamza (mo'tabar, jur'at)
-  if (plain.length < 2 || !/^[a-zāīū.'’]+$/.test(plain) || CASUAL_SPECIAL.test(piece)) return { s: rekhtaMarks(piece), tier: 'typed' };
+  /* a word written with Rekhta's dots (ḳhud, shaḳhs, ruḳhsat) is as precise as one with a capital: the list word it spells (the
+     lists write the silent v of ḳhvud, the ṣ of ruḳhṣat) if the scorer finds one that way, else the letter rules read the marks */
+  const dotted = CASUAL_SPECIAL.test(piece) && !/[;:()\u0324]/.test(piece) && /^[a-zāīūḥṣẓżẕṡṭḍṛġḳʿʾñ.'’]+$/.test(plain);
+  if (plain.length < 2 || (!dotted && (!/^[a-zāīū.'’]+$/.test(plain) || CASUAL_SPECIAL.test(piece)))) return { s: rekhtaMarks(piece), tier: 'typed' };
+  if (dotted) {
+    const best = casualCands(piece)[0];
+    return best && best.tc <= CASUAL_SCORE.tauCap ? { s: best.a, tier: 'known' } : { s: rekhtaMarks(piece), tier: 'typed' };
+  }
   /* a capital inside the word (baRi, roTi) or an apostrophe is a precise mark: the list word closest to it, if a typist could have
      meant it; otherwise the letter rules read the marks, and the vowels are still a guess */
   if (CASUAL_CAPITAL.test(piece) || apos) {
