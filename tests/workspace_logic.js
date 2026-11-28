@@ -42,7 +42,11 @@ run(`scanTry(0);`);
 ok(run('lastScan.results.length') >= 10 && run('scanMapInfo()') !== null && run('scanRailItems().length') >= 5, 'sample card 0 loads whole ghazal into Scan');
 
 const href = run(`TR.script='ro'; trScanHref(trBuild("dil-e nadan tujhe hua kya hai", {choices:{}}), false)`);
-ok(href === '#/scan?t=' + encodeURIComponent(run(`trText(trBuild("dil-e nadan tujhe hua kya hai", {choices:{}}), 'ur')`)), 'Scan hand-off carries the Urdu output: ' + href);
+ok(href === '#/scan?t=' + encodeURIComponent(run(`trText(trBuild("dil-e nadan tujhe hua kya hai", {choices:{}}), 'ro')`)), 'Scan hand-off carries typed Roman as the Roman read, not the Urdu written from it: ' + href);
+const urHref = run(`trScanHref(trBuild("دل ناداں تجھے ہوا کیا ہے", {choices:{}}), false)`);
+ok(urHref === '#/scan?t=' + encodeURIComponent('دل ناداں تجھے ہوا کیا ہے'), 'Scan hand-off keeps Urdu typed in Urdu script: ' + urHref);
+const roLine = decodeURIComponent(run(`trScanHref(trBuild("Shaam hamara rooth gaya kahan main jaoon Raam", {choices:{}}), false)`).replace('#/scan?t=', ''));
+ok(/kahāñ/.test(roLine) && !/[\u0600-\u06FF]/.test(roLine), 'Scan hand-off keeps the vowels the Transliterator read (kahāñ, not کہاں read again): ' + roLine);
 ok(run(`scanTranscribeHref("a b\\nc")`) === '#/lab/transcribe?t=a%20b%0Ac', 'Transliterator hand-off');
 ok(J(run('trPaGroups("پاݨی ٻال")')) === J(['punjabi', 'saraiki']) && run('trPaGroups("پانی")').length === 0, 'Punjabi / Saraiki letters link the right Letters groups');
 

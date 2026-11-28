@@ -585,9 +585,9 @@ function trLineText(words, script) {
   return words.map(function (w) { return trEdge(w.lead, script) + w.out[script] + trEdge(w.trail, script); }).join(' ');
 }
 
-/* plain text of a whole model in one script, a blank line where the text had one */
+/* plain text of a whole model in one script (or the script pick(line) names per line), a blank line where the text had one */
 function trText(model, script) {
-  return model.lines.map(function (l) { return l.blank ? '' : (l.out[script] || ''); }).join('\n').replace(/\n+$/, '');
+  return model.lines.map(function (l) { return l.blank ? '' : (l.out[typeof script === 'function' ? script(l) : script] || ''); }).join('\n').replace(/\n+$/, '');
 }
 
 /* ---- view ---- */
@@ -1034,8 +1034,12 @@ function trLineHtml(l, li) {
     return '<div class="tr-il-row"><span class="tr-il-tag" lang="' + (base === 'ro' ? 'en' : a.lang) + '">' + s[2] + '</span>' + one(s[0], true) + '</div>';
   }).join('') + '</div>';
 }
-/* the Urdu (or Fārsī) text of the output, for the hand-off to Scan */
-function trScanHref(model, fa) { return '#/scan?t=' + encodeURIComponent(trText(model, fa ? 'fa' : 'ur')); }
+/* The hand-off to Scan: each line in the form that keeps its vowels. A line typed in Roman or Devanagari goes as the Roman read
+   here (with the user's choices), not the Urdu written from it, which Scan would read again without short vowels (kahāñ → کہاں →
+   kiān); a line typed in Urdu script goes as it is. A Fārsī text goes in Fārsī script. */
+function trScanHref(model, fa) {
+  return '#/scan?t=' + encodeURIComponent(trText(model, fa ? 'fa' : function (l) { return AR_SCRIPT.test(l.src) ? 'ur' : 'ro'; }));
+}
 /* Punjabi / Saraiki letters in a text: the Letters groups worth a link */
 function trPaGroups(text) {
   var g = [];
