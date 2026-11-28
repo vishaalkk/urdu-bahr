@@ -799,7 +799,7 @@
 .couplet-scan-box > div > .verdict, .cbox-scan > .verdict { margin: 0; }
 
 /* ---- Syllable rows in couplet boxes: large by default; a row that would overflow is
-   shrunk just enough to fit on one line (--fit set by fitChipRows() in JS, 0.55–1) ---- */
+   shrunk just enough to fit on one line (--fit set by fitChipRows() in JS, down to --fit-floor: 0.7, phones 0.6) ---- */
 .cbox-scan .chips, .couplet-scan-box .chips, .corpus-chips { flex-wrap: nowrap; overflow-x: hidden; gap: 0; padding-bottom: 2px; --fit: 1; }
 .cbox-scan .fgrp, .couplet-scan-box .fgrp, .corpus-chips .fgrp { padding: 0 calc(12px * var(--fit)); }
 .cbox-scan .fchips, .couplet-scan-box .fchips, .corpus-chips .fchips { gap: calc(7px * var(--fit)); }
@@ -839,6 +839,22 @@
    (.fgrp stays intact — .fchips never wraps). No horizontal scrollbar either way. */
 .cbox-scan .chips.wrap-feet, .couplet-scan-box .chips.wrap-feet, .corpus-chips.wrap-feet {
   flex-wrap: wrap; overflow-x: visible;
+}
+/* Phones: the letters keep their size; the air around them goes (tile padding, the gaps between syllables and feet,
+   the tile's height), so fitChipRows keeps a misra on one row more often and shrinks it less. */
+@media (max-width: 767px) {
+  .cbox-scan .fgrp, .couplet-scan-box .fgrp, .corpus-chips .fgrp { padding: 0 calc(5px * var(--fit)); }
+  .cbox-scan .fchips, .couplet-scan-box .fchips, .corpus-chips .fchips { gap: calc(3px * var(--fit)); }
+  .cbox-scan .chip:not(.roman):not(.deva), .couplet-scan-box .chip:not(.roman):not(.deva), .corpus-chips .chip:not(.roman):not(.deva) {
+    line-height: 1.8; padding: calc(4px * var(--fit)) calc(6px * var(--fit)) calc(6px * var(--fit)) calc(4px * var(--fit));
+  }
+  .cbox-scan .chip.roman, .couplet-scan-box .chip.roman, .corpus-chips .chip.roman,
+  .cbox-scan .chip.deva, .couplet-scan-box .chip.deva, .corpus-chips .chip.deva { padding-left: calc(3px * var(--fit)); padding-right: calc(3px * var(--fit)); }
+  .chips.wrap-feet { row-gap: var(--sp-3); }
+  /* a misra on one row: the syllables may shrink further, their labels and the foot names stop at a size that still reads */
+  .cbox-scan .chips, .couplet-scan-box .chips, .corpus-chips { --fit-floor: 0.6; }
+  .cbox-scan .fname, .couplet-scan-box .fname, .corpus-chips .fname { font-size: max(12px, calc(16px * var(--fit))); }
+  .cbox-scan .cw .fs, .couplet-scan-box .cw .fs, .corpus-chips .cw .fs { font-size: max(10px, calc(12.5px * var(--fit))); }
 }
 
 /* play / stop */

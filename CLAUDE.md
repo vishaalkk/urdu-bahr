@@ -156,7 +156,10 @@ Design rules live in `docs/DESIGN_PRINCIPLES.md` — read it before touching any
   Rhythm map (`scanView`, stored as `scanView`). The map (`rhythmMapData` from `lineExplain`, never a second scan) draws
   every misra in the legend's own marks; Play the ghazal lights its marks (`data-i` = syllable index). A misra that does not
   fit says which foot and why (`unfitWhy`, measured against its own bahr, its partner misra, or the bahr most misras share:
-  `benchmarkSource`); no reading is suggested. Outline rail of couplets at ≥1260px (`renderScanRail`). The Transliterator:
+  `benchmarkSource`); no reading is suggested. Outline rail of couplets at ≥1260px (`renderScanRail`). On phones (<768px) Scan's
+  lede is one line, "Read as" and Clear show only once there is text, and a scanned text folds into a one-line bar (`scanChrome`,
+  `scan-in-folded`; typing or Edit opens it, `scanEditIn`; Scan ▸ `scanGo` and `scanLoadText`, the one way text is put in the box, fold it), and
+  the legend stops pinning. The Transliterator:
   One script | Interlinear (`trView`; Interlinear is full width and folds the input to a bar, `trEditInput`); on phones (<768px) Roman
   style and layout sit behind ⋯ (`trMore`) and the word panel is a sheet above the bottom nav (`tr-sheet-open`, `trKeepWordInView`), the input
   override (`trInput`), word drawer with how sure a reading is (`TR_TIER_SURE`), hand-offs `trScanHref` / `scanTranscribeHref`
@@ -165,7 +168,8 @@ Design rules live in `docs/DESIGN_PRINCIPLES.md` — read it before touching any
   passed as `scanLine` overrides; gated by `tests/benchmark.js` `meter.pasted*`). The engine itself is unchanged.
 - The Devanagari parser drops a word-initial ʿain before parsing (patch at `p_hi` in `pritchett_scripts/ghalib.js`: इश्क़, not िश्क़);
   the shipped corpora's stored `hi` was repaired to match (`scripts/fix_hi_ain.js`).
-- Couplet and signature-verse lines shrink to stay on one line (`fitVerseLines`, `--vfit`, floor 0.62), alongside `fitChipRows`.
+- Couplet and signature-verse lines shrink to stay on one line (`fitVerseLines`, `--vfit`, floor 0.62), alongside `fitChipRows`
+  (syllable rows; floor `--fit-floor` 0.7, 0.6 on phones, where the tiles also lose their padding and labels stop at 10px).
 - Only the view the router marked `.on` is drawn (`base.css`), and the footer only once one is: the scripts come last in an
   8 MB page, so a reload used to paint Home first. Don't add an early `<script>`: tests load the page by its first scripts.
 - Navigating away stops playback (`pbCancel`). Last route is stored under `lastRoute`.

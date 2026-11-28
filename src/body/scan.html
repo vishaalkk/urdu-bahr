@@ -3,7 +3,7 @@
   <div class="page-head scan-head">
     <div class="row scan-title-row">
       <h1 class="page-title sr-only">Scan a verse</h1>
-      <p class="lede scan-lede">Type or paste a verse in Urdu to see its bahr, syllable by syllable.</p>
+      <p class="lede scan-lede">Type or paste a verse<span class="scan-wide"> in Urdu</span> to see its bahr<span class="scan-wide">, syllable by syllable</span>.</p>
       <button class="scan-help-btn" id="btnScanHelp" onclick="toggleScanHelp()" aria-label="How to type for best results" title="Typing help">ⓘ</button>
     </div>
     <div id="scanHelpPopover" class="card small scan-help-popover" style="display:none;">
@@ -17,13 +17,18 @@
     <span class="eyebrow">Input</span>
     <span id="scanLangBadge" class="scan-lang-badge"></span>
   </div>
+  <!-- phones, once there are results: the text folds into one line (Edit opens it again) -->
+  <div id="scanInBar" class="scan-in-bar">
+    <span id="scanInBarText" class="scan-in-bar-text"></span>
+    <button type="button" class="btn sm" onclick="scanEditInput()">Edit</button>
+  </div>
   <textarea id="scanIn" rows="3" class="scan-input vi-grow" placeholder="Paste a misra, a sher, or a whole ghazal" oninput="onScanComposerInput()"></textarea>
   <textarea id="studioInput" class="hidden" aria-hidden="true"></textarea>
 
   <div class="row scan-actions">
-    <button class="btn gold" onclick="runScan()">Scan ▸</button>
-    <button class="btn ghost sm" onclick="clearScan()">Clear</button>
-    <a class="btn sm hidden" id="scanToTr" href="#/lab/transcribe">Transliterate these lines →</a>
+    <button class="btn gold" onclick="scanGo()">Scan ▸</button>
+    <button class="btn ghost sm scan-clear" onclick="clearScan()">Clear</button>
+    <a class="btn sm hidden" id="scanToTr" href="#/lab/transcribe">Transliterate<span class="scan-wide"> these lines</span> →</a>
   </div>
 
   <!-- Empty state: three sample couplets, one tap each -->

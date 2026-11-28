@@ -138,9 +138,9 @@ function wrapWordsHTML(text) {
    feet (.fgrp), never inside one: adds .wrap-feet, which verse.css turns into a flex-wrap. */
 function fitChipRows(root){
   if (typeof document === 'undefined' || typeof document.querySelectorAll !== 'function') return;
-  const FLOOR = 0.7;
   (root || document).querySelectorAll('.cbox-scan .chips, .couplet-scan-box .chips, .corpus-chips').forEach(ch => {
     if (!ch.clientWidth) return;                      // hidden box: fitted when shown
+    const FLOOR = parseFloat(getComputedStyle(ch).getPropertyValue('--fit-floor')) || 0.7;   // phones go lower (verse.css)
     // Measure what the feet need side by side. (scrollWidth misses the part of a centred
     // row that overflows to the start side, so it under-reports and rows got clipped.)
     const need = () => [...ch.children].reduce((w, c) => { const cs = getComputedStyle(c); return w + c.getBoundingClientRect().width + parseFloat(cs.marginLeft) + parseFloat(cs.marginRight); }, 0);

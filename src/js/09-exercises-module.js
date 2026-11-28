@@ -1392,10 +1392,7 @@ function editCurrentInScan(col, id) {
   } else if (typeof go === 'function') {
     go('scan');
   }
-  const txt = lines.map(l => l.ur).join('\n');
-  if ($('scanIn')) $('scanIn').value = txt;
-  if ($('studioInput')) $('studioInput').value = txt;
-  if (typeof runScan === 'function') runScan();
+  scanLoadText(lines.map(l => l.ur).join('\n'));
 }
 window.editCurrentInScan = editCurrentInScan;
 

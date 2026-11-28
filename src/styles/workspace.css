@@ -23,7 +23,8 @@
 .vi-sample-ur, .vi-sample-fa { font-family: var(--urdu); font-size: 20px; line-height: 2; }
 .vi-sample-ro { font-family: var(--mono-ro); font-size: var(--fs-xs); color: var(--faint); line-height: 1.5; }
 .vi-sample-hi { font-family: var(--deva); font-size: 17px; line-height: 1.6; }
-.vi-sample-foot { display: flex; justify-content: space-between; align-items: baseline; gap: var(--sp-2); margin-top: var(--sp-1); padding-top: var(--sp-1); border-top: 1px solid var(--line); }
+.vi-sample-foot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: var(--sp-2); margin-top: var(--sp-1); padding-top: var(--sp-1); border-top: 1px solid var(--line); }
+.vi-sample-poet, .vi-sample-go { white-space: nowrap; }
 .vi-sample-poet { font-family: var(--sans); font-size: var(--fs-xs); letter-spacing: 0.08em; text-transform: uppercase; color: var(--faint); }
 .vi-sample-go { font-family: var(--sans); font-size: var(--fs-xs); letter-spacing: 0.1em; text-transform: uppercase; color: var(--dim); }
 .vi-sample:hover .vi-sample-go, .vi-sample:focus-visible .vi-sample-go { color: var(--ink); }
@@ -98,3 +99,30 @@ button.rmap-row.no.sel, button.rmap-row.no:hover { background: color-mix(in srgb
 .rail-mark { font-family: var(--sans); font-size: var(--fs-xs); color: var(--ok); }
 .rail-item.no .rail-mark { color: var(--no); }
 .misra-card { scroll-margin-top: calc(var(--sp-8) + var(--sp-4)); }
+
+/* Scan on phones: a one-line lede, a short empty box with no "Read as" until there is text, one column of samples; once
+   scanned, the text folds into a one-line bar (scanChrome) and the legend scrolls away with the page instead of pinning. */
+.scan-in-bar { display: none; }
+.scan-title-row { display: flex; align-items: center; }
+.scan-title-row .scan-lede { margin: 0; }
+.scan-help-btn { flex: none; }
+#scan-section:not(.scan-has-text) .scan-clear { display: none; }
+@media (max-width: 767px) {
+  .scan-wide, .scan-in-head > .eyebrow { display: none; }
+  .page-head.scan-head { margin-bottom: var(--sp-4); }
+  .scan-in-head { justify-content: flex-start; }
+  #scan-section:not(.scan-has-text) .scan-in-head { display: none; }
+  #scanIn.vi-grow { min-height: 4.5rem; }
+  .vi-samples { grid-template-columns: minmax(0, 1fr); gap: var(--sp-2); }
+  #scan-section.scan-in-folded .scan-in-head, #scan-section.scan-in-folded #scanIn, #scan-section.scan-in-folded .scan-actions { display: none; }
+  #scan-section.scan-in-folded .scan-in-bar { display: flex; align-items: center; gap: var(--sp-3); margin: 0 0 var(--sp-4); padding: var(--sp-1) var(--sp-1) var(--sp-1) var(--sp-3); border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--bg2); }
+  .scan-in-bar-text { flex: 1; min-width: 0; display: flex; align-items: baseline; gap: var(--sp-2); }
+  .scan-in-bar-line { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-family: var(--serif); font-size: var(--fs-lg); line-height: 2; color: var(--dim); }
+  .scan-in-bar-n { flex: none; font-family: var(--sans); font-size: var(--fs-xs); color: var(--faint); }
+  #scan-section .legend { gap: 2px 14px; font-size: 12px; }
+  #scan-section .ss-pat { font-size: 15px; letter-spacing: 0.04em; }
+  #scan-section .legend.legend-sticky { position: static; padding: 0 0 var(--sp-2); background: none; backdrop-filter: none; }
+  #scan-section .legend .lg-note { display: none; }
+  #scan-section .cbox-verse { padding-top: var(--sp-3); padding-bottom: var(--sp-3); }
+  #scan-section .cbox-scan, #scan-section .couplet-scan-box > div { padding-top: var(--sp-3); padding-bottom: var(--sp-3); }
+}

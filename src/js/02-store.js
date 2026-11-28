@@ -187,9 +187,9 @@ function handleRoute(targetHash) {
     initScanEmptyState();
     if (params && params.g && $('scanIn') && typeof ghazalScanText === 'function') {   // #/scan?g=ghalib/21: a whole ghazal by reference
       const txt = ghazalScanText(params.g);
-      if (txt && $('scanIn').value !== txt) { scanGhazalRef = params.g; $('scanIn').value = txt; if (typeof runScan === 'function') runScan(); }
+      if (txt && $('scanIn').value !== txt) { scanGhazalRef = params.g; scanLoadText(txt); }
     }
-    if (params && params.t && $('scanIn') && $('scanIn').value !== params.t && typeof runScan === 'function') { $('scanIn').value = params.t; runScan(); }
+    if (params && params.t && $('scanIn') && $('scanIn').value !== params.t) scanLoadText(params.t);
   } else if (root === 'ghazals') {
     if (typeof document !== 'undefined') document.title = 'Ghazals — Baḥr';
     handleGhazalsRoute(parts, params);

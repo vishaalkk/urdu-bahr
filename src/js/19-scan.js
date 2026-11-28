@@ -227,15 +227,6 @@ const EXERCISES=[
 جو میں سر بہ سجدہ ہوا کبھی تو زمیں سے آنے لگی صدا
 ترا دل تو ہے صنم آشنا تجھے کیا ملے گا نماز میں`},
 ];
-const SAMPLES=[
- ['Ghalib 162',"دلِ ناداں تجھے ہوا کیا ہے\nآخر اس درد کی دوا کیا ہے"],
- ['Ghalib 219',"ہزاروں خواہشیں ایسی کہ ہر خواہش پہ دم نکلے\nبہت نکلے مرے ارمان لیکن پھر بھی کم نکلے"],
- ['Ghalib 20',"یہ نہ تھی ہماری قسمت کہ وصالِ یار ہوتا\nاگر اور جیتے رہتے یہی انتظار ہوتا"],
- ['Mir 7',"الٹی ہو گئیں سب تدبیریں کچھ نہ دوا نے کام کیا\nدیکھا اس بیماریٔ دل نے آخر کام تمام کیا"],
- ['a broken line',"دلِ ناداں تجھے بہت ہوا کیا ہے"],
- ['Hafiz (Fārsī)',"دل می‌رود ز دستم صاحب‌دلان خدا را\nدردا که راز پنهان خواهد شد آشکارا"],
- ['Rumi (Fārsī)',"بشنو این نی چون شکایت می‌کند\nاز جدایی‌ها حکایت می‌کند"],
-];
 /* The empty state: three ghazals as cards (the first line in Urdu, its Roman, the poet), one tap scans the whole ghazal. Built
    by the shared sample component (18c-verse-shared.js); initScanEmptyState (02-store.js) draws it when the router opens Scan. */
 const SCAN_TRY=[
@@ -252,19 +243,17 @@ function scanTry(i){
   const s=SCAN_TRY[i]; if(!s||!$('scanIn')) return;
   const full = s.ref && typeof ghazalScanText === 'function' ? ghazalScanText(s.ref) : null;
   scanGhazalRef = full ? s.ref : '';
-  $('scanIn').value = full || s.text;
-  ovr={}; selWord=null; curEx=null; if($('exSel')) $('exSel').value='';
+  scanLoadText(full || s.text);
+}
+/* text put in the box for the reader (a sample, a ghazal by address, the reader's hand-off): scanned at once, folded on phones */
+function scanLoadText(text){
+  const ta = $('scanIn'); if(!ta) return;
+  ta.value = text; scanEditIn = false; ovr = {}; selWord = null;
   runScan();
 }
-window.scanTry=scanTry; window.renderScanSamples=renderScanSamples;
+window.scanTry=scanTry; window.renderScanSamples=renderScanSamples; window.scanLoadText=scanLoadText;
 /* the Transliterator link under the input: the scanned text as it stands */
 function scanTranscribeHref(text){ return '#/lab/transcribe?t='+encodeURIComponent(String(text||'')); }
-if ($('exSel')) $('exSel').innerHTML='<option value="">Pritchett\'s exercise ghazals (1–24)…</option>'+EXERCISES.map((e,i)=>`<option value="${i}">${e.g}. ${e.poet}</option>`).join('');
-let curEx=null;
-/* answer-key meters: Scan's own EXERCISES use .m, corpus ghazals (Mir/Ghalib browse) use .meters */
-function exMeters(ex){ const m = ex ? (ex.m || ex.meters || []) : []; return Array.isArray(m) ? m : [m]; }
-function loadEx(v){ if(v===''){curEx=null;return;} curEx=EXERCISES[+v]; if($('scanIn')) $('scanIn').value=curEx.L; ovr={}; selWord=null; runScan(); }
-function loadSample(i){ if($('scanIn')) $('scanIn').value=SAMPLES[i][1]; ovr={}; curEx=null; if($('exSel')) $('exSel').value=''; runScan(); }
 let ovr={}, lastScan=null, selWord=null, scanRolls={};
 function verdictOf(c){ return c<=2.5?['ok','Scans']:c<=5?['warn','Scans, with stretches']:['no','Strained — probably not']; }
 /* colour a raw pattern string (= long, - short, x shortenable long, / foot break) */
@@ -599,8 +588,9 @@ function faOnlyNoteHTML(lines, results) {
   return rows.length ? `<div class="scan-fa-note"><div class="tiny muted">A Persian meter Urdu does not use fits better:</div><ul>${rows.join('')}</ul></div>` : '';
 }
 
+function scanLines(){ const ta = $('scanIn'); return ta ? ta.value.split('\n').map(s => s.trim()).filter(Boolean) : []; }
 function runScan(){
-  const rawLines=$('scanIn').value.split('\n').map(s=>s.trim()).filter(Boolean);
+  const rawLines=scanLines();
   const sameGhazal = !!scanGhazalRef && typeof ghazalScanText==='function' && ghazalScanText(scanGhazalRef)===rawLines.join('\n');
   if(!sameGhazal) scanGhazalRef='';
   if(typeof setHashQuiet==='function' && typeof location!=='undefined' && /^#\/scan/.test(location.hash||'')) setHashQuiet(rawLines.length ? (sameGhazal ? '/scan?g=' + scanGhazalRef : '/scan?t=' + encodeURIComponent(rawLines.join('\n'))) : '/scan');
@@ -721,8 +711,6 @@ function runScan(){
           if(_fam) meta.push(`<button class="btn link sm ss-more" onclick="go('bahr');document.getElementById('fam-${_fam.id}').scrollIntoView()">More in this bahr →</button>`);
           h+=`<div class="ss-meta"><div class="ss-meta-name">${name}</div>${meta.length ? `<div class="ss-meta-row">${meta.join('<span class="ss-dot" aria-hidden="true">·</span>')}</div>` : ''}</div>`; }
         h+=`</div>`; }
-      /* answer key if exercise */
-      if(curEx){ const _hit=lastScan.forced.every(f=>exMeters(curEx).includes(f.meter.id)); h+=`<p class="tiny muted mt-loose">Pritchett's answer key (ch. 11): <b class="t">${exMeters(curEx).map(x=>x==='H'?'Hindi meter':'#'+x).join(' / ')}</b> — ${_hit?'<span class="ok-text">the scanner agrees ✓</span>':'<span class="no-text">the scanner disagrees ✗</span>'}</p>`; }
       h+=legendHTML('legend-sticky');
       h+=`<div id="scanMap" class="rmap-host"></div>`;
       /* lines grouped into couplets (shers) of 2, each its own bordered card */
@@ -751,12 +739,18 @@ function runScan(){
   renderScanMap(); renderScanRail();
 }
 /* what surrounds the results: the empty-state cards show only until there is text, the Transliterator hand-off follows the text,
-   the input grows with it, and the map and rail go with the results */
+   the input grows with it, and the map and rail go with the results. On phones (CSS, <768px) the text folds into a one-line bar
+   once it has been scanned and is not being typed in: typing or Edit opens it (scanEditIn), Scan ▸ and scanLoadText fold it again. */
+var scanEditIn;   // no initialiser: the router's scanLoadText can run before this file's top level
 function scanChrome(rawLines){
-  const es=$('scanEmptyState'); if(es && es.classList) es.classList.toggle('hidden', rawLines.length>0);
-  const tr=$('scanToTr'); if(tr){ if(tr.classList) tr.classList.toggle('hidden', !rawLines.length); if(rawLines.length) tr.href=scanTranscribeHref(rawLines.join('\n')); }
+  const has = rawLines.length > 0, sec = $('scan-section');
+  if(sec && sec.classList){ sec.classList.toggle('scan-has-text', has); sec.classList.toggle('scan-in-folded', has && !scanEditIn); }
+  const bt=$('scanInBarText');   /* the first line in its own direction, the count after it in the page's */
+  if(bt) bt.innerHTML = has ? `<bdi class="scan-in-bar-line">${escapeHtml(rawLines[0])}</bdi>` + (rawLines.length > 1 ? `<span class="scan-in-bar-n">${rawLines.length} lines</span>` : '') : '';
+  const es=$('scanEmptyState'); if(es && es.classList) es.classList.toggle('hidden', has);
+  const tr=$('scanToTr'); if(tr){ if(tr.classList) tr.classList.toggle('hidden', !has); if(has) tr.href=scanTranscribeHref(rawLines.join('\n')); }
   viGrow($('scanIn'));
-  if(!rawLines.length){ scanMapSel=null; const m=$('scanMap'); if(m) m.innerHTML=''; const r=$('scanRail'); if(r){ r.innerHTML=''; if(r.classList) r.classList.remove('has-items'); } renderScanLangButtons(); }
+  if(!has){ scanMapSel=null; const m=$('scanMap'); if(m) m.innerHTML=''; const r=$('scanRail'); if(r){ r.innerHTML=''; if(r.classList) r.classList.remove('has-items'); } renderScanLangButtons(); }
 }
 /* ---- the rhythm map: one row per misra, every syllable a mark, rows aligned by foot ----
    Built from what the chips are built from (lineExplain: syl + feet), never from a second scan. A mark is drawn in the
@@ -873,81 +867,6 @@ function renderScanRail(){
   if(host.classList) host.classList.toggle('has-items', on);
   host.innerHTML = on ? `<div class="outline-rail-label">Couplets</div>` + items.map(it =>
     `<button type="button" class="rail-item${it.ok ? '' : ' no'}" onclick="scanJump(${it.n})" aria-label="Couplet ${it.n}, ${it.ok ? 'fits' : 'does not fit'}"><span class="rail-n">${it.n}</span><span class="rail-t urdu" lang="ur" dir="rtl">${escapeHtml(it.ur)}</span><span class="rail-mark" aria-hidden="true">${it.ok ? '✓' : '✗'}</span></button>`).join('') : '';
-}
-function stackHTML(lines,results,common,tot){
-  if(!common) {
-    const nb=lastScan.near; let msg='';
-    if(nb){ const f=famOfMeter[nb.g[0]]; const name=f?`<span class="${currentScript==='ur'?'urdu':'mono'} fam-inline">${(typeof getLineDisplay==='function'?getLineDisplay(famLabel(f),currentScript):famLabel(f).ur)}</span>`:(nb.g[0]==='H'?'Mir\'s Hindi meter':'#'+nb.g.join('/'));
-      msg=`<p class="small">${nb.n} of ${lines.length} lines fit ${name}. Look closely at line${nb.miss.length>1?'s':''} <b class="t">${nb.miss.join(', ')}</b> — a reading, an unwritten iẓāfat, a missing tashdīd, or the text itself.</p>`; }
-    let key=''; if(curEx) key=`<p class="tiny muted">Pritchett's answer key: <b class="t">${exMeters(curEx).map(x=>x==='H'?'Hindi meter':'#'+x).join(' / ')}</b></p>`;
-    return `<div class="card"><div class="verdict no-fit">No single bahr fits every line</div>${msg}${key}</div>`;
-  }
-  const members=[...new Set(common.fits.map(f=>f.meter))].sort((a,b)=>b.seq?(b.seq.length-(a.seq?a.seq.length:0)):0);
-  const m=members[0], per=common.c/lines.length, [vc,vt]=verdictOf(per), fam=famOfMeter[m.id];
-  const exps=common.fits.map((f,li)=>SE().explain(results[li],f)), rows=exps.map(e=>e.syl);
-  const cell=(s,k,r)=>`<td class="${s.resolved} ${s.native==='x'?'flex':''} ${r&&r[k+1]&&r[k+1].foot!==s.foot?'fend':''}">${s.text}</td>`;
-  let head='', body='';
-  if(m.id!=='H'){
-    const uni=m.seq.slice(); if(m.cheatCae) uni.splice(m.cae,0,'c'); if(m.cheatFinal) uni.push('c');
-    head=`<tr><td class="num"></td>${uni.map(t=>`<td class="hd ${t==='c'?'':t}">${t==='l'?'=':t==='s'?'–':t==='x'?'x':'+'}</td>`).join('')}</tr>`;
-    /* where a paired meter has one long for two shorts, that cell spans two columns */
-    const other=members[1]; let split=-1;
-    if(other){ for(let k=0;k<m.seq.length;k++){ if(m.seq[k]!==other.seq[k]){ split=k; break; } } if(split>=0 && m.cheatCae && m.cae<=split) split++; }
-    body=rows.map((r,li)=>{ const seq=common.fits[li].seq, short=common.fits[li].meter!==m; let j=0, tds='';
-      for(let u=0;u<uni.length;u++){ const t=uni[u];
-        if(t==='c' && seq[j]!=='c'){ tds+='<td class="cell-empty"></td>'; continue; }
-        if(short && u===split){ tds+= r[j]?cell(r[j],j,r).replace('<td ','<td colspan="2" '):'<td colspan="2"></td>'; j++; u++; continue; }
-        tds+= r[j]?cell(r[j],j,r):'<td></td>'; j++; }
-      return `<tr><td class="num">${li+1}</td>${tds}</tr>`; }).join('');
-    /* feet header from the fullest member */
-    const fs=SE().patternFeet(m.raw); let fh='<tr><td class="num"></td>';
-    fs.forEach((f,fi)=>{ let span=f.toks.length; if(m.cheatCae && fs[fi+1] && fs[fi+1].caeBefore) span++; if(fi===fs.length-1 && m.cheatFinal) span++;
-      fh+=`<td class="fh" colspan="${span}">${f.ur}<br><i>${f.ro.join('·')}</i></td>`; });
-    head=fh+'</tr>'+head;
-  } else body=rows.map((r,li)=>`<tr><td class="num">${li+1}</td>${r.map((x,k)=>cell(x,k,r)).join('')}</tr>`).join('');
-  const alt=tot.filter(x=>x!==common).slice(0,2).filter(x=>x.c-common.c<1.5).map(x=>famOfMeter[x.id]?`<span class="${currentScript==='ur'?'urdu':'mono'} fam-inline sm">${(typeof getLineDisplay==='function'?getLineDisplay(famLabel(famOfMeter[x.id]),currentScript):famLabel(famOfMeter[x.id]).ur)}</span>`:(x.id==='H'?'Hindi meter':'#'+x.id));
-  let key='';
-  if(curEx){ const hit=common.fits.every(f=>exMeters(curEx).includes(f.meter.id));
-    key=`<div class="card key-card"><span class="tiny muted">Pritchett's answer key (ch. 11):</span> <b class="t">${exMeters(curEx).map(x=>x==='H'?'Hindi meter':'#'+x).join(' / ')}</b> — ${hit?'<span class="ok-text">the scanner agrees ✓</span>':'<span class="no-text">the scanner disagrees ✗</span>'}</div>`; }
-  return `<div class="card">${key}<div class="row tight-top"><span class="pill ${vc}">${vt}</span><span class="tiny muted">all ${lines.length} lines stacked</span></div>
-    ${m.id!=='H'&&!fam?'':''}${fam?`<div class="small muted">Same bahr as</div><div class="fam-name">${famLabel(fam).ur}</div><div class="ro">${famLabel(fam).ro} — ${famLabel(fam).ref}</div>`:`<div class="verdict">${meterLabel(m)}</div>`}
-    <div class="grid"><table>${head}${body}</table></div>
-    <p class="tiny muted">Columns are metrical positions (right → left, like the text). Pink cells are flexible syllables the meter resolved; dashed cells are unscanned cheat syllables.</p>
-    ${alt.length?`<p class="tiny muted">Close runner-up: ${alt.join(' · ')}</p>`:''}
-    ${fam?`<div class="row"><button class="btn sm" onclick="go('bahr');document.getElementById('fam-${fam.id}').scrollIntoView()">More ghazals in this bahr ›</button></div>`:''}</div>`;
-}
-function stackInner(lines,results,common,tot){
-  const members=[...new Set(common.fits.map(f=>f.meter))].sort((a,b)=>b.seq?(b.seq.length-(a.seq?a.seq.length:0)):0);
-  const m=members[0], per=common.c/lines.length, [vc,vt]=verdictOf(per), fam=famOfMeter[m.id];
-  const exps=common.fits.map((f,li)=>SE().explain(results[li],f)), rows=exps.map(e=>e.syl);
-  const cell=(s,k,r)=>`<td class="${s.resolved} ${s.native==='x'?'flex':''} ${r&&r[k+1]&&r[k+1].foot!==s.foot?'fend':''}">${s.text}</td>`;
-  let head='', body='';
-  if(m.id!=='H'){
-    const uni=m.seq.slice(); if(m.cheatCae) uni.splice(m.cae,0,'c'); if(m.cheatFinal) uni.push('c');
-    head=`<tr><td class="num"></td>${uni.map(t=>`<td class="hd ${t==='c'?'':t}">${t==='l'?'=':t==='s'?'–':t==='x'?'x':'+'}</td>`).join('')}</tr>`;
-    const other=members[1]; let split=-1;
-    if(other){ for(let k=0;k<m.seq.length;k++){ if(m.seq[k]!==other.seq[k]){ split=k; break; } } if(split>=0 && m.cheatCae && m.cae<=split) split++; }
-    body=rows.map((r,li)=>{ const seq=common.fits[li].seq, short=common.fits[li].meter!==m; let j=0, tds='';
-      for(let u=0;u<uni.length;u++){ const t=uni[u];
-        if(t==='c' && seq[j]!=='c'){ tds+='<td class="cell-empty"></td>'; continue; }
-        if(short && u===split){ tds+= r[j]?cell(r[j],j,r).replace('<td ','<td colspan="2" '):'<td colspan="2"></td>'; j++; u++; continue; }
-        tds+= r[j]?cell(r[j],j,r):'<td></td>'; j++; }
-      return `<tr><td class="num">${li+1}</td>${tds}</tr>`; }).join('');
-    const fs=SE().patternFeet(m.raw); let fh='<tr><td class="num"></td>';
-    fs.forEach((f,fi)=>{ let span=f.toks.length; if(m.cheatCae && fs[fi+1] && fs[fi+1].caeBefore) span++; if(fi===fs.length-1 && m.cheatFinal) span++;
-      fh+=`<td class="fh" colspan="${span}">${f.ur}<br><i>${f.ro.join('·')}</i></td>`; });
-    head=fh+'</tr>'+head;
-  } else body=rows.map((r,li)=>`<tr><td class="num">${li+1}</td>${r.map((x,k)=>cell(x,k,r)).join('')}</tr>`).join('');
-  const alt=tot.filter(x=>x!==common).slice(0,2).filter(x=>x.c-common.c<1.5).map(x=>famOfMeter[x.id]?`<span class="${currentScript==='ur'?'urdu':'mono'} fam-inline sm">${(typeof getLineDisplay==='function'?getLineDisplay(famLabel(famOfMeter[x.id]),currentScript):famLabel(famOfMeter[x.id]).ur)}</span>`:(x.id==='H'?'Hindi meter':'#'+x.id));
-  let key='';
-  if(curEx){ const hit=common.fits.every(f=>exMeters(curEx).includes(f.meter.id));
-    key=`<div class="card key-card"><span class="tiny muted">Pritchett's answer key (ch. 11):</span> <b class="t">${exMeters(curEx).map(x=>x==='H'?'Hindi meter':'#'+x).join(' / ')}</b> — ${hit?'<span class="ok-text">the scanner agrees ✓</span>':'<span class="no-text">the scanner disagrees ✗</span>'}</div>`; }
-  return `${key}<div class="row tight-top"><span class="pill ${vc}">${vt}</span><span class="tiny muted">all ${lines.length} lines stacked</span></div>
-    ${m.id!=='H'&&!fam?'':''}${fam?`<div class="small muted">Same bahr as</div><div class="fam-name">${famLabel(fam).ur}</div><div class="ro">${famLabel(fam).ro} — ${famLabel(fam).ref}</div>`:`<div class="verdict">${meterLabel(m)}</div>`}
-    <div class="grid"><table>${head}${body}</table></div>
-    <p class="tiny muted">Columns are metrical positions (right → left, like the text). Pink cells are flexible syllables the meter resolved; dashed cells are unscanned cheat syllables.</p>
-    ${alt.length?`<p class="tiny muted">Close runner-up: ${alt.join(' · ')}</p>`:''}
-    ${fam?`<div class="row"><button class="btn sm" onclick="go('bahr');document.getElementById('fam-${fam.id}').scrollIntoView()">More ghazals in this bahr ›</button></div>`:''}`;
 }
 function lineHTML(r,li,forced,lineObj){
   const f=forced!==undefined ? forced : (r.fits && r.fits[0] && r.fits[0].c <= 5.0 ? r.fits[0] : null);   /* null: doesn't scan in its bahr */
@@ -1392,8 +1311,9 @@ function toggleTashdid(li,wi){
 function toggleGraft(li,wi){ const o=ens(li,wi); o.noGraft=!o.noGraft; runScan(); }
 let scanTimer = null;
 function onScanComposerInput() {
+  scanEditIn = true;
   viGrow($('scanIn'));
-  ovr = {}; selWord = null; curEx = null; if($('exSel')) $('exSel').value = '';
+  ovr = {}; selWord = null;
   clearTimeout(scanTimer);
   scanTimer = setTimeout(runScan, 200);
 }
@@ -1402,13 +1322,23 @@ function clearScan() {
   if ($('studioInput')) $('studioInput').value = '';
   if ($('scanOut')) $('scanOut').innerHTML = '';
   if ($('studioResults')) $('studioResults').innerHTML = '';
-  ovr = {}; selWord = null; curEx = null;
-  if ($('exSel')) $('exSel').value = '';
+  ovr = {}; selWord = null;
   lastScan = null;
   scanChrome([]);
   window.lastStudioResults = lastStudioResults = [];
 }
 if ($('scanIn')) $('scanIn').addEventListener('input', onScanComposerInput);
+/* Scan ▸: scan now and, on phones, fold the text away; Edit: open it again */
+function scanGo(){
+  clearTimeout(scanTimer); scanEditIn = false; runScan();
+  const ta = $('scanIn'); if(ta && typeof ta.blur === 'function') ta.blur();
+}
+function scanEditInput(){
+  scanEditIn = true;
+  scanChrome(scanLines());
+  const ta = $('scanIn'); if(ta && typeof ta.focus === 'function') ta.focus();
+}
+window.scanGo = scanGo; window.scanEditInput = scanEditInput;
 
 function renderLineScan(text, container, lineObjIn, meterId) {
   if (!text) {
