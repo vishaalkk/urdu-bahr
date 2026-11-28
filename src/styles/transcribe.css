@@ -63,7 +63,8 @@
   text-align: left !important;
 }
 .tr-res-hi { font-family: var(--deva); font-size: 20px; line-height: 1.9; }
-.tr-res-ur { font-family: var(--urdu); font-size: 24px; line-height: 2.2; direction: rtl; text-align: right; }
+/* Nastaliq's space is narrow: a word ending in a letter that cannot join (نین, پسند) runs into the next one without the extra word spacing */
+.tr-res-ur { font-family: var(--urdu); font-size: 24px; line-height: 2.2; direction: rtl; text-align: right; word-spacing: 0.3em; }
 .tr-w { font: inherit; color: inherit; background: none; border: 0; padding: 0; margin: 0; text-decoration-line: none; text-underline-offset: 5px; text-decoration-thickness: 1px; }
 button.tr-w { cursor: pointer; }
 button.tr-w:hover { text-decoration-line: underline; text-decoration-style: solid; text-decoration-color: var(--ink); }
@@ -84,6 +85,9 @@ button.tr-w:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px;
    All other verified words: clean, no underline at rest; button underlines on hover / when open */
 .tr-t-choice { text-decoration-line: underline; text-decoration-style: dotted; text-decoration-thickness: 1.5px; text-decoration-color: var(--faint); }
 .tr-t-you { text-decoration-line: underline; text-decoration-style: solid; text-decoration-color: var(--ink); text-decoration-thickness: 2px; }
+/* In Nastaliq the line sits below the tails (ے ی ں), not through them, and the dotted one is lighter: a rule under the line, not a strike through the words */
+.tr-res-ur .tr-w { text-underline-offset: 0.55em; text-decoration-skip-ink: none; }
+.tr-res-ur .tr-t-choice { text-decoration-thickness: 1px; text-decoration-color: color-mix(in srgb, var(--faint) 65%, transparent); }
 
 .tr-edit { position: relative; margin: var(--sp-1) 0 var(--sp-2); padding: var(--sp-1) var(--sp-6, 32px) var(--sp-1) var(--sp-3); border-inline-start: 1px solid var(--line2); direction: ltr; }
 .tr-edit-row { display: flex; flex-wrap: wrap; gap: var(--sp-1) var(--sp-2); align-items: center; padding: 2px 0; }
