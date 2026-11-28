@@ -3,7 +3,6 @@
 .tr-col { display: flex; flex-direction: column; }
 .tr-pane-head { display: flex; align-items: center; justify-content: space-between; min-height: 34px; gap: var(--sp-2); }
 .tr-pane-lbl { font-family: var(--sans); font-size: 11px; font-weight: 500; letter-spacing: 0.12em; text-transform: uppercase; color: var(--faint); }
-.tr-samples { margin: 0; }
 .tr-input-wrap { width: 100%; }
 
 .tr-controls { margin: var(--sp-2) 0 var(--sp-3); display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--sp-2) var(--sp-4); }
@@ -47,7 +46,6 @@
 .tr-msg { color: var(--gold); margin-inline-start: var(--sp-2); }
 .tr-msg:empty { display: none; }
 .tr-legend { margin: 0 0 var(--sp-3); }
-.tr-input-area { direction: ltr; unicode-bidi: plaintext; text-align: start; font-family: var(--serif); font-size: 18px; line-height: 1.6; }
 .tr-out-wrap { width: 100%; }
 .tr-out { margin-top: var(--sp-3); }
 .tr-line { margin: 0 0 var(--sp-1); }
@@ -114,7 +112,7 @@ button.tr-w:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px;
   .tr-in-head, .tr-out-head { min-height: 34px; display: flex; align-items: center; box-sizing: border-box; }
   .tr-controls { margin: 0; }
   .tr-input-wrap { display: flex; flex-direction: column; }
-  .tr-input-area.vi-grow { flex: 1 0 auto; min-height: 380px; height: var(--vi-h, auto); max-height: 70vh; box-sizing: border-box; padding: 14px 16px; resize: vertical; }
+  .tr-input-wrap .vi-input { flex: 1 0 auto; min-height: 380px; max-height: 70vh; }
   .tr-out-wrap { min-height: 380px; max-height: 70vh; box-sizing: border-box; padding: 14px 16px; background: var(--bg); border: 1px solid var(--line2); border-radius: var(--radius-md, 10px); overflow-y: auto; }
   .tr-out {
     margin-top: 0;
@@ -253,8 +251,8 @@ button.tr-w.link, span.tr-w.link { background: color-mix(in srgb, var(--gold) 12
   .tr-input-wrap { grid-area: box; }
   .tr-in-head { grid-area: head; justify-content: flex-start; flex-wrap: wrap; margin-top: var(--sp-1); }
   .tr-in-foot { grid-area: foot; margin-top: var(--sp-1); }
-  .tr-samples { margin: 0; }
   .tr-input-area.vi-grow { min-height: 4.5rem; }
+  .tr-input-area.vi-grow:placeholder-shown { min-height: 6.5rem; }   /* room for the sample link under the hint */
 
   .tr-out-head { position: sticky; top: 0; z-index: var(--z-nav); background: var(--bg); flex-wrap: nowrap; gap: var(--sp-2); padding: var(--sp-1) 0; margin: var(--sp-4) 0 var(--sp-2); border-bottom: 1px solid var(--line); }
   .tr-out-head .tr-script-switch { flex: 1; justify-content: space-between; }

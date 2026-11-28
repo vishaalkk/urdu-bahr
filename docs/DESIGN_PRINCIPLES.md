@@ -151,7 +151,8 @@ Hairline and serif text; no tinted panel. `strong` inside a note is `--ink`, wei
   `:active` 0.97 press.
 - **Playback highlight is a feature, not decoration:** the syllable currently being played lights up
   (`.chip.lit`, `.blk.lit`, `.litf`). Keep it clearly visible in any restyle.
-- Focus: `:focus-visible` gets a 2px `--gold` outline with 2px offset. Do not remove it.
+- Focus: `:focus-visible` gets a 2px `--gold` outline with 2px offset. Do not remove it. The input box (`.vi-input`)
+  lays it over its own border (offset -1px), so a focused box shows one ring, not two.
 
 ---
 

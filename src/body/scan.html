@@ -22,12 +22,14 @@
     <span id="scanInBarText" class="scan-in-bar-text"></span>
     <button type="button" class="btn sm" onclick="scanEditInput()">Edit</button>
   </div>
-  <textarea id="scanIn" rows="3" class="scan-input vi-grow" placeholder="Paste a misra, a sher, or a whole ghazal" oninput="onScanComposerInput()"></textarea>
+  <div class="vi-box scan-in-box">
+    <textarea id="scanIn" rows="3" class="vi-input vi-grow" placeholder="Type or paste a misra, a sher, or a whole ghazal" oninput="onScanComposerInput()"></textarea>
+    <button type="button" class="vi-clear" aria-label="Clear text" title="Clear" onclick="viClear(this, clearScan)">✕</button>
+  </div>
   <textarea id="studioInput" class="hidden" aria-hidden="true"></textarea>
 
   <div class="row scan-actions">
     <button class="btn gold" onclick="scanGo()">Scan ▸</button>
-    <button class="btn ghost sm scan-clear" onclick="clearScan()">Clear</button>
     <a class="btn sm hidden" id="scanToTr" href="#/lab/transcribe">Transliterate<span class="scan-wide"> these lines</span> →</a>
   </div>
 

@@ -149,7 +149,8 @@ Design rules live in `docs/DESIGN_PRINCIPLES.md` — read it before touching any
   ः silent, anusvār n before a consonant after a short vowel. The Letters page writes each example's Roman from its ASCII at
   render; the test checks the Transliterator reads the example the same way.
 - **Scan and the Transliterator share one input** (`src/js/18c-verse-shared.js`, `src/styles/workspace.css`; built so the two
-  can merge into one Read | Scan page later): `viDetect` + `viBadgeHTML` (the "Read as" badge and its menu), `viGrow` (the
+  can merge into one Read | Scan page later): the input box (`.vi-box` > `.vi-input` + `.vi-clear` ✕, `viClear`; no resize grip,
+  the ✕ shows once there is text), `viDetect` + `viBadgeHTML` (the "Read as" badge and its menu), `viGrow` (the
   textarea grows with its text), `viSamplesHTML` (Scan's empty-state cards: whole ghazals), `viLangDir`, `viScrollTo`. Scan's
   results: a quiet summary (the famous verse in the bahr and the pattern lead; the technical name in the script being read, the
   number and "paired bahr" in a muted line), then a bar with the fit count, ▶ Play the ghazal (`scanPlayAll`) and Couplets |
@@ -157,12 +158,12 @@ Design rules live in `docs/DESIGN_PRINCIPLES.md` — read it before touching any
   every misra in the legend's own marks; Play the ghazal lights its marks (`data-i` = syllable index). A misra that does not
   fit says which foot and why (`unfitWhy`, measured against its own bahr, its partner misra, or the bahr most misras share:
   `benchmarkSource`); no reading is suggested. Outline rail of couplets at ≥1260px (`renderScanRail`). On phones (<768px) Scan's
-  lede is one line, "Read as" and Clear show only once there is text, and a scanned text folds into a one-line bar (`scanChrome`,
+  lede is one line, "Read as" shows only once there is text, and a scanned text folds into a one-line bar (`scanChrome`,
   `scan-in-folded`; typing or Edit opens it, `scanEditIn`; Scan ▸ `scanGo` and `scanLoadText`, the one way text is put in the box, fold it), and
   the legend stops pinning. The Transliterator:
   One script | Interlinear (`trView`; Interlinear is full width and folds the input to a bar, `trEditInput`); on phones (<768px) Roman
   style and layout sit behind ⋯ (`trMore`) and the word panel is a sheet above the bottom nav (`tr-sheet-open`, `trKeepWordInView`), the input
-  override (`trInput`), word drawer with how sure a reading is (`TR_TIER_SURE`), hand-offs `trScanHref` / `scanTranscribeHref`
+  override (`trInput`), word drawer with how sure a reading is (`TR_TIER_SURE`), hand-offs `trScanHref` (a line typed in Roman or Devanagari goes to Scan as the Roman read, never as the Urdu written from it, which loses its short vowels) / `scanTranscribeHref`
   and Letters links for Punjabi / Saraiki letters (`trPaGroups`). Gate: `tests/workspace_logic.js`.
 - Scan pins a vowel-less word (عشق) to the engine split its readings in Pritchett's verses agree on (`romanPins`, `19-scan.js`,
   passed as `scanLine` overrides; gated by `tests/benchmark.js` `meter.pasted*`). The engine itself is unchanged.

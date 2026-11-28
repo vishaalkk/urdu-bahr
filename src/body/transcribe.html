@@ -10,21 +10,18 @@
     <div class="tr-col tr-col-in">
       <div class="tr-pane-head tr-in-head">
         <span class="eyebrow tr-pane-lbl">Input</span>
-        <div id="trEmpty" class="scan-samples tr-samples">
-          <span class="tiny muted">Try:</span>
-          <button type="button" class="btn ghost sm" onclick="trSample()">a ghazal in casual Roman</button>
-        </div>
         <span id="trBadge" class="tr-badge"></span>
       </div>
       <div id="trInBar" class="tr-in-bar">
         <span id="trInBarText" class="tr-in-bar-text"></span>
         <button type="button" id="trInBarBtn" class="btn sm" onclick="trEditInput()">Edit text</button>
       </div>
-      <div class="tr-input-wrap">
-        <textarea id="trIn" rows="3" class="scan-input tr-input-area vi-grow" spellcheck="false" autocapitalize="off" placeholder="Paste text in Roman, Urdu, Fārsī or Hindi, one line to a line" oninput="trOnInput()"></textarea>
+      <div class="tr-input-wrap vi-box">
+        <textarea id="trIn" rows="3" class="vi-input tr-input-area vi-grow" spellcheck="false" autocapitalize="off" placeholder="Type or paste Roman, Urdu, Fārsī or Hindi" oninput="trOnInput()"></textarea>
+        <button type="button" class="vi-clear" aria-label="Clear text" title="Clear" onclick="viClear(this, trClear)">✕</button>
+        <button type="button" id="trEmpty" class="btn link sm vi-try" onclick="trSample()">Try a ghazal in casual Roman</button>
       </div>
       <div class="tr-pane-foot tr-in-foot">
-        <button type="button" id="trInClear" class="btn ghost sm tr-in-clear hidden" onclick="trClear()">Clear</button>
         <button type="button" id="trInDone" class="btn sm tr-in-done" onclick="trEditInput()">Done</button>
       </div>
     </div>

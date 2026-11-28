@@ -1077,9 +1077,7 @@ function trRender() {
   var st = $('trStats'); if (st) st.textContent = trStatsHtml(m.stats);
   var fx = $('trFixes'); if (fx) fx.innerHTML = trCorrectionsHtml();
   var ac = $('trActions'); if (ac) ac.classList.toggle('hidden', !has);
-  var em = $('trEmpty'); if (em) em.classList.toggle('hidden', has);
   var lg = $('trLegend'); if (lg) lg.classList.toggle('hidden', !has);
-  var inClr = $('trInClear'); if (inClr) inClr.classList.toggle('hidden', !has);
   var ts = $('trToScan'); if (ts && has) ts.href = trScanHref(m, trReadsFa(m));
   var pl = $('trLetters');
   if (pl) {

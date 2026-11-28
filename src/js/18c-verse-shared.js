@@ -1,4 +1,4 @@
-/* Shared verse workspace helpers (Scan, Transliterator): viDetect, viBadgeHTML, viGrow, viSamplesHTML, viLangDir, viFirstLine, viScrollTo */
+/* Shared verse workspace helpers (Scan, Transliterator): viDetect, viBadgeHTML, viGrow, viClear, viSamplesHTML, viLangDir, viFirstLine, viScrollTo */
 
 var VI_MARKS = /[āīūñḍṭṛḥṣẓżḳġʿʾṇḷ]/i;
 var VI_KIND_LABEL = { ro: 'casual Roman', rod: 'Roman with diacritics', ur: 'Urdu script', fa: 'Fārsī script', hi: 'Devanagari', mixed: 'mixed scripts' };
@@ -55,6 +55,13 @@ if (typeof document !== 'undefined' && typeof document.addEventListener === 'fun
     if (e.key === 'Escape') { e.preventDefault(); viMenuClose(); var b = w.querySelector('.vi-badge-btn'); if (b && b.focus) b.focus(); }
     else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); var d = e.key === 'ArrowDown' ? 1 : -1; var nx = items[(i + d + items.length) % items.length]; if (nx) nx.focus(); }
   });
+}
+
+/* ---- the ✕ in the input box: the view's own clear, then the cursor back in the box ---- */
+function viClear(btn, clear) {
+  if (typeof clear === 'function') clear();
+  var box = btn && btn.closest ? btn.closest('.vi-box') : null, ta = box ? box.querySelector('textarea') : null;
+  if (ta) { viGrow(ta); if (typeof ta.focus === 'function') ta.focus(); }
 }
 
 /* ---- a textarea that grows with its text ---- */

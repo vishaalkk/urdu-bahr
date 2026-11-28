@@ -486,18 +486,6 @@
 }
 .scan-help-btn:hover, .scan-help-btn:focus-visible { color: var(--ink); border-color: var(--gold); }
 .scan-help-popover { margin-top: 10px; background: var(--bg3); }
-.scan-input {
-  width: 100%;
-  font-family: var(--serif);
-  font-size: 18px;
-  padding: 12px;
-  border-radius: var(--radius-md, 10px);
-  background: var(--bg2);
-  color: var(--ink);
-  border: 1px solid var(--line2);
-  line-height: 1.6;
-}
-.scan-input:focus-visible { outline: none; border-color: var(--gold); }
 .scan-actions { margin: 10px 0 14px; }
 .scan-samples { margin: 8px 0 16px; }
 .scan-samples-list { display: inline-flex; gap: 6px; margin-inline-start: 6px; flex-wrap: wrap; }
