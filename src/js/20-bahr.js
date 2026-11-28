@@ -5,14 +5,10 @@ let lookupFilterKind = 'all';
 /* Full couplets for a meter, for Look up. First the family's famous misras, each
    located in a corpus so we can show the whole sher; then, if none, the matla of
    ghazals tagged with this meter (Handbook, then Ghalib, then Mir). */
-/* wrapWordsHTML()'d for playback highlight, but getLineDisplay() can tack on an
-   "approximate" badge <span> whose own attribute spaces would corrupt naive whitespace
-   splitting — strip it first and re-append it outside the word spans. */
+/* wrapWordsHTML()'d for playback highlight: the words are wrapped, the "approximate" tag goes after them */
 function dispWordWrap(l, cs) {
-  const full = (typeof getLineDisplay === 'function') ? getLineDisplay(l, cs) : (l[cs] || l.ur || '');
-  const m = /^([\s\S]*?)(\s*<span class="pill[^>]*>[\s\S]*?<\/span>)\s*$/.exec(full);
-  const plain = m ? m[1] : full;
-  const badge = m ? m[2] : '';
+  const p = (typeof lineDisplayParts === 'function') ? lineDisplayParts(l, cs) : { text: l[cs] || l.ur || '', approx: false };
+  const plain = escapeHtml(p.text), badge = p.approx ? APPROX_BADGE : '';
   const w = (typeof wrapWordsHTML === 'function') ? wrapWordsHTML(plain) : { html: plain, count: 0 };
   return { html: w.html + badge, count: w.count };
 }

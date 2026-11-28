@@ -674,7 +674,7 @@ function meterGroupHeaderHTML(key, count, open) {
   const cs = (typeof currentScript !== 'undefined') ? currentScript : 'ur';
   let verseHtml = '';
   if (info && info.verse) {
-    const text = (typeof getLineDisplay === 'function') ? getLineDisplay(info.verse, cs) : (info.verse[cs] || info.verse.ur);
+    const text = (typeof getLineText === 'function') ? getLineText(info.verse, cs) : (info.verse[cs] || info.verse.ur);
     if (text) {
       const scriptCls = cs === 'ur' ? 'urdu' : (cs === 'hi' ? 'deva' : 'roman');
       const langDir = (typeof getLangDir === 'function') ? getLangDir(cs) : '';

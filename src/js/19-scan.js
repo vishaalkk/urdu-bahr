@@ -972,7 +972,7 @@ function explainUnscanned(r, li, targetFit) {
 /* A misra's text in the script being read, as one inline run (the partner misra named in a diagnosis) */
 function misraInline(li, cs, isRtl){
   const lObj = lastScan && lastScan.lineObjs && lastScan.lineObjs[li];
-  const t = (typeof getLineDisplay === 'function') ? getLineDisplay(lObj, cs) : (lObj ? lObj.ur : '');
+  const t = (typeof getLineText === 'function') ? getLineText(lObj, cs) : (lObj ? lObj.ur : '');
   return t ? `<span class="${isRtl ? 'urdu' : cs==='hi' ? 'deva' : 'mono'} fam-inline sm" ${isRtl?'lang="ur" dir="rtl"':''}>${escapeHtml(t)}</span>` : '';
 }
 /* The words for what is wrong with a misra, from the aligned diagnosis (SE().diagnose): for each foot that has a clashing,

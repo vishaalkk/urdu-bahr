@@ -2197,30 +2197,37 @@ function urduGuessAscii(word) {
 }
 
 const FA_LINE_SCRIPTS = new WeakMap();
+/* A verse line in one script, as { text, approx } (approx: read off Urdu script, which does not write short vowels).
+   getLineDisplay is its HTML (the text escaped, the "approximate" tag after it); getLineText the plain text, for a caller
+   that escapes or wraps the words itself. */
+const APPROX_BADGE = ' <span class="pill faint tiny approx-pill" title="Urdu script does not write short vowels; transliteration is approximate">approximate</span>';
 function getLineDisplay(lineObj, script) {
-  if(!lineObj) return '';
-  const approxBadge = ' <span class="pill faint tiny" style="font-size:10.5px;padding:2px 6px;margin-inline-start:6px;vertical-align:middle;font-weight:normal;" title="Urdu script does not write short vowels; transliteration is approximate">approximate</span>';
+  const p = lineDisplayParts(lineObj, script);
+  return escapeHtml(p.text) + (p.approx ? APPROX_BADGE : '');
+}
+function getLineText(lineObj, script) { return lineDisplayParts(lineObj, script).text; }
+function lineDisplayParts(lineObj, script) {
+  const part = (text, approx) => ({ text: text || '', approx: !!(approx && text) });
+  if(!lineObj) return part('', false);
   if(typeof lineObj === 'string') {
     const nk = normVerseKey(lineObj);
-    if(KNOWN_VERSES[nk]) return getLineDisplay(KNOWN_VERSES[nk], script);
-    if(script === 'ur') return lineObj;
-    if(script === 'hi') return urduToDevanagari(lineObj) + approxBadge;
-    if(script === 'ro') return urduToRoman(lineObj) + approxBadge;
-    return lineObj;
+    if(KNOWN_VERSES[nk]) return lineDisplayParts(KNOWN_VERSES[nk], script);
+    if(script === 'hi') return part(urduToDevanagari(lineObj), true);
+    if(script === 'ro') return part(urduToRoman(lineObj), true);
+    return part(lineObj, false);
   }
   /* A Persian line Sufinama gave no Roman for: read it with the Persian word list (once per line), not the letter map */
   if(lineObj.lang === 'fa' && lineObj.ur && (!lineObj.ro || !lineObj.hi) && (script === 'ro' || script === 'hi') && typeof faLineScripts === 'function') {
     let fa = FA_LINE_SCRIPTS.get(lineObj);
     if(!fa) { fa = faLineScripts(lineObj.ur); FA_LINE_SCRIPTS.set(lineObj, fa); }
     const ro = lineObj.ro || fa.ro, hi = lineObj.hi || fa.hi;
-    const approx = lineObj.isApprox || fa.known < fa.words;
-    return (script === 'hi' ? hi : ro) + (approx ? approxBadge : '');
+    return part(script === 'hi' ? hi : ro, lineObj.isApprox || fa.known < fa.words);
   }
   const isNovelUr = lineObj.isApprox;
-  if(script === 'ascii') return (lineObj.ascii || lineObj.ro || lineObj.ur || '') + (isNovelUr ? approxBadge : '');
-  if(script === 'hi') return (lineObj.hi || urduToDevanagari(lineObj.ur) || lineObj.ascii || '') + (isNovelUr || (!lineObj.hi && lineObj.ur) ? approxBadge : '');
-  if(script === 'ro') return (lineObj.ro || urduToRoman(lineObj.ur) || lineObj.ascii || '') + (isNovelUr || (!lineObj.ro && lineObj.ur) ? approxBadge : '');
-  return lineObj.fa || lineObj.ur || lineObj.ascii || '';   // fa: the same Persian line in Iranian spelling (scripts/build_poets.py)
+  if(script === 'ascii') return part(lineObj.ascii || lineObj.ro || lineObj.ur, isNovelUr);
+  if(script === 'hi') return part(lineObj.hi || urduToDevanagari(lineObj.ur) || lineObj.ascii, isNovelUr || (!lineObj.hi && lineObj.ur));
+  if(script === 'ro') return part(lineObj.ro || urduToRoman(lineObj.ur) || lineObj.ascii, isNovelUr || (!lineObj.ro && lineObj.ur));
+  return part(lineObj.fa || lineObj.ur || lineObj.ascii, false);   // fa: the same Persian line in Iranian spelling (scripts/build_poets.py)
 }
 window.getLineDisplay = getLineDisplay;
 
