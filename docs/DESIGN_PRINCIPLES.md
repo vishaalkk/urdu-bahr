@@ -211,7 +211,7 @@ Decisions carried over from the earlier rounds; they apply across all tabs.
 
 - **Audience:** someone who knows Urdu by ear (not necessarily the script) and wants to learn meter: syllable
   weight, scansion, an ear for the bahr. No lesson plan, no streaks, no "today" card.
-- **Four skill tabs: Weight · Meter · Scan · Ghazals**, plus Home (landing), Guide and About reached from the footer.
+- **Four skill tabs: Weight · Meter · Scan · Ghazals**, plus Home (landing); How to use, Letters and About (and the Handbook credit) are in the header's ☰ Settings & help sheet, not a footer.
   Weight has sub-tabs **Learn · Drill · Look up**; Meter has **Feet · Buḥūr · Drill · Look up**; Scan and Ghazals have none.
   A tab click returns to that tab's last sub-tab.
 - **Header:** title · script switch (اردو / देव / Roman) · ⚙ settings. Theme, voice, tempo, foot pause, drum and ASCII

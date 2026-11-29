@@ -81,6 +81,14 @@ header#siteHeader {
   font-size: 16px;
 }
 .settings-btn:hover { background: none; border: 0; color: var(--gold); }
+.menu-glyph { display: block; width: 18px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; }
+/* the sheet's first row: help pages and the Handbook credit (the site has no footer) */
+.settings-help { margin: 0 0 var(--sp-5); padding: 0 0 var(--sp-4); border-bottom: 1px solid var(--line); }
+.settings-help-links { display: flex; flex-wrap: wrap; gap: var(--sp-2) var(--sp-5); font-family: var(--sans); font-size: var(--fs-base); }
+.settings-help-links a { color: var(--ink); text-decoration: none; }
+.settings-help-links a:hover { color: var(--gold); }
+.settings-help .settings-credit { margin: var(--sp-3) 0 0; }
+.settings-help .settings-credit a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
 
 .mobile-bottom-nav {
   position: fixed;
@@ -140,30 +148,6 @@ header#siteHeader {
   .hdr-tools { margin-left: auto; }
 }
 
-footer#siteFooter {
-  max-width: var(--content-max);
-  margin: var(--sp-7) auto 0;
-  padding: var(--sp-4) var(--sp-5) var(--sp-6);
-  border-top: 1px solid var(--line);
-  font-family: var(--sans);
-  font-size: 13px;
-  color: var(--faint);
-}
-footer#siteFooter .footer-credit { margin: 0 0 var(--sp-2); }
-footer#siteFooter .footer-links { display: flex; gap: var(--sp-5); flex-wrap: wrap; }
-footer#siteFooter .footer-credit a { text-decoration: underline; text-underline-offset: 3px; }
-footer#siteFooter a,
-footer#siteFooter .footer-link {
-  color: var(--faint);
-  text-decoration: none;
-  background: none;
-  border: 0;
-  padding: 0;
-  font: inherit;
-  cursor: pointer;
-}
-footer#siteFooter a:hover,
-footer#siteFooter .footer-link:hover { color: var(--gold); }
 
 /* ============================================================
    Settings sheet — the only surface allowed background + shadow

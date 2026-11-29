@@ -75,8 +75,8 @@ for (const f of ['weight.html', 'meter.html', 'home.html']) {
   });
 }
 const wsrc = fs.readFileSync(path.join(root, 'src', 'body', 'weight.html'), 'utf8');
-/* credit lives in the site footer and each tab's "Go deeper" links, not in a banner atop every tab */
-if (!/Pritchett/.test(fs.readFileSync(path.join(root, 'src', 'body', 'footer.html'), 'utf8'))) bad('footer.html: Handbook credit missing');
+/* credit lives in the Settings & help sheet (one place, every page) and each tab's "Go deeper" links, not in a banner atop every tab */
+if (!/Pritchett/.test(fs.readFileSync(path.join(root, 'src', 'body', 'settings.html'), 'utf8'))) bad('settings.html: Handbook credit missing');
 if (!/franpritchett\.com\/00ghalib\/meterbk/.test(wsrc)) bad('weight.html: no Handbook links');
 if (!/franpritchett\.com\/00ghalib\/meterbk\/05_feet/.test(fs.readFileSync(path.join(root, 'src', 'js', '17-ear.js'), 'utf8'))) bad('Feet lesson: no ch. 5 link');
 /* rendered cards carry their citation */

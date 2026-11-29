@@ -2,8 +2,18 @@
 <div class="sheet" id="settingsSheet" role="dialog" aria-modal="true" aria-labelledby="settingsSheetTitle" onclick="if(event.target===this)closeSettings()">
   <div class="in">
     <div class="settings-head">
-      <h3 id="settingsSheetTitle">Settings</h3>
+      <h3 id="settingsSheetTitle">Settings &amp; help</h3>
       <button class="icon-btn" onclick="closeSettings()" aria-label="Close settings">✕</button>
+    </div>
+
+    <!-- help and credit: one place for every page (there is no site footer) -->
+    <div class="settings-help">
+      <nav class="settings-help-links" aria-label="Help">
+        <a href="#/how-to-use" onclick="closeSettings()">How to use</a>
+        <a href="#/letters" onclick="closeSettings()">Letters &amp; Roman</a>
+        <a href="#/about" onclick="closeSettings()">About &amp; sources</a>
+      </nav>
+      <p class="settings-hint settings-credit">Built on Frances W. Pritchett &amp; K. A. K. Anjum&rsquo;s <a href="https://franpritchett.com/00ghalib/meterbk/00_index.html" target="_blank" rel="noopener"><i>Urdu Meter: A Practical Handbook</i> &#8599;</a></p>
     </div>
 
     <div class="settings-group">

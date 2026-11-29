@@ -176,7 +176,9 @@ Design rules live in `docs/DESIGN_PRINCIPLES.md` — read it before touching any
   the shipped corpora's stored `hi` was repaired to match (`scripts/fix_hi_ain.js`).
 - Couplet and signature-verse lines shrink to stay on one line (`fitVerseLines`, `--vfit`, floor 0.62), alongside `fitChipRows`
   (syllable rows; floor `--fit-floor` 0.7, 0.6 on phones, where the tiles also lose their padding and labels stop at 10px).
-- Only the view the router marked `.on` is drawn (`base.css`), and the footer only once one is: the scripts come last in an
+- There is no site footer: How to use, Letters, About and the Handbook credit sit at the top of the ☰ Settings & help sheet
+  (`src/body/settings.html`), one place for every page.
+- Only the view the router marked `.on` is drawn (`base.css`): the scripts come last in an
   8 MB page, so a reload used to paint Home first. Don't add an early `<script>`: tests load the page by its first scripts.
 - Navigating away stops playback (`pbCancel`). Last route is stored under `lastRoute`.
 - Persistence is `store` / `localStorage`: script, theme, settings (voice, tempo, foot gap, drum, ASCII; the sound layers
