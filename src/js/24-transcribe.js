@@ -59,6 +59,8 @@ function trToModernRo(ro) {
     return w.split('-').map(trModernWord).join('-');
   }).join(' ');
 }
+/* a Persian word's Classical Roman (Steingass's): the stored reading's ñ, the nūn the meter does not count, written n (jāñ → jān) */
+function trFaClassical(ro) { return String(ro || '').replace(/ñ/g, 'n'); }
 function trStyleRo(ro) {
   if (TR.style !== 'modern' || !ro) return ro;
   return trToModernRo(ro);
@@ -184,7 +186,8 @@ function trArabicWord(core, lang, prev, next) {
 }
 
 function trScriptWords(raw, o) {
-  var lang = (typeof detectScanLang === 'function' && AR_SCRIPT.test(raw)) ? detectScanLang(raw) : 'ur';
+  var lang = (o && (o.input === 'ur' || o.input === 'fa')) ? o.input   // the reader set the language: it is not guessed again
+    : (typeof detectScanLang === 'function' && AR_SCRIPT.test(raw)) ? detectScanLang(raw) : 'ur';
   var toks = raw.split(/\s+/).filter(Boolean), core = function (t) { return t ? trSplitEdges(t).core : null; };
   return toks.map(function (tok, ti) {
     var e = trSplitEdges(tok), w = { lead: e.lead, trail: e.trail, pieces: [], src: tok, plain: false };
@@ -499,8 +502,9 @@ function trBuild(text, opts) {
         }
       });
       w.out = trWordOut(w);
-      var roClass = w.out.ro;
       var hasOwnRo = w.pieces.some(function (p) { return p.chosen && p.fixed && p.fixed.ownRo; });
+      w.out.roRead = w.out.ro;   // the reading itself, before any style: what tests/benchmark_fa_translit.js scans
+      var roClass = (lineLang === 'fa' && !hasOwnRo) ? trFaClassical(w.out.ro) : w.out.ro;
       w.out.roClass = roClass;
       w.out.rom = hasOwnRo ? roClass : trToModernRo(roClass);
       if (!hasOwnRo) w.out.ro = trStyleRo(roClass);
@@ -527,7 +531,7 @@ function trBuild(text, opts) {
       }
     });
     var line = { src: raw, words: words };
-    line.out = { ro: trLineText(words, 'ro'), hi: trLineText(words, 'hi'), ur: trLineText(words, 'ur'), fa: trLineText(words, 'fa') };
+    line.out = { ro: trLineText(words, 'ro'), roRead: trLineText(words, 'roRead'), hi: trLineText(words, 'hi'), ur: trLineText(words, 'ur'), fa: trLineText(words, 'fa') };
     return line;
   });
   return { lines: lines, stats: stats };

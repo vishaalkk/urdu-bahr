@@ -97,7 +97,9 @@ Design rules live in `docs/DESIGN_PRINCIPLES.md` — read it before touching any
   `tests/benchmark_dictionary.js` (drawer lookup on held-out words), `tests/benchmark_lemma.js` (gold form → dictionary word),
   `tests/benchmark_transcribe.js` (Transcribe's own output on held-out poets, incl. underlining: caught / calm),
   `tests/benchmark_readings.js` (Platts homographs offered), `tests/benchmark_lang.js` (line language),
-  `tests/benchmark_urdu_input.js` (Urdu script in → Roman / Devanagari on held-out poets, Scan's and Transcribe's path); `tests/dictionary_cache.js`
+  `tests/benchmark_urdu_input.js` (Urdu script in → Roman / Devanagari on held-out poets, Scan's and Transcribe's path); `tests/benchmark_fa_translit.js` (Fārsī judged by the meter, not by anyone's Roman:
+  Ganjoor's 240 test ghazals pasted plain and marked, the Transliterator's reading `out.roRead` scanned against Ganjoor's meter by
+  `faRomanFits`, with a wrong-meter control; `tests/fa_translit_baseline.json`); `tests/dictionary_cache.js`
   (IndexedDB copy kept per fingerprint); `tests/derived_data.js` (roman_fallback / fa_scan / lang_words match their builders: rebuild
   data with its script when its code changes). Shared: `tests/lib_page.js` (the built page in a vm), `tests/lib_bench.js` (folds, floors;
   `roFold` reads Rekhta's Ḍ as ṛ and Pritchett's final silent -ah as Rekhta's -a, notation, not error). Replace exceptions with general
@@ -122,7 +124,8 @@ Design rules live in `docs/DESIGN_PRINCIPLES.md` — read it before touching any
   tie rule gave Dakshina `all` 22.36 → 22.21, `known` 57.31 → 56.60 and Transcribe `calm` 41.66 → 41.57 for +1.1 points on typed
   sentences and +1.4 on held-out poets' words. Most of the new "misses" are the modern word winning over the list's classical one
   (hazar: ہزار, not حذر; insān: انسان, not انساں), which the word-list gold counts as wrong. No `tie` / `tieBands` setting held all
-  three floors while keeping the gain (swept 0.05–0.30 × 2–5). Raise them from here, never lower them again. Roman style (Classical / Modern: `trModernWord`'s rules plus a short `TR_MODERN_RO` table, gated by
+  three floors while keeping the gain (swept 0.05–0.30 × 2–5). Raise them from here, never lower them again. A Persian word's reading keeps Sufinama's ñ (the nūn the meter does not count after a long vowel); `trFaRo` turns the list's notation into ours
+  (dots → ʿ ʾ, aa ii uu → ā ī ū) and the Classical style writes the ñ as n (`trFaClassical`, Steingass's spelling). Roman style (Classical / Modern: `trModernWord`'s rules plus a short `TR_MODERN_RO` table, gated by
   `tests/benchmark_modern_ro.js` against Dakshina's typed sentences) and a Roman typed in a word's box change only the Roman shown.
 - **Collocations**: `data/collocations.json` (`scripts/build_collocations.py`) holds neighbour rules for typed Roman
   (`collocSpelling` in `05-translit-helpers.js`). Judge changes with `scripts/colloc_benchmark.py` and `scripts/casual_roman_eval.js`

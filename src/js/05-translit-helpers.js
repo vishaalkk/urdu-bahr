@@ -592,8 +592,10 @@ function trUrToFa(ur) {
 function trUrSpelling(w) {
   return String(w || '').replace(/[يى]/g, 'ی').replace(/ك/g, 'ک').replace(/[هۀة]/g, function (c) { return c === 'ه' ? 'ہ' : 'ۂ'; });
 }
+/* the Persian list's Roman (Sufinama's notation) in ours: its dots as ʿ ʾ, its doubled long vowels (iiñ, aab) as ā ī ū. Its ñ is kept:
+   it marks the nūn the meter does not count after a long vowel (jāñ: one long syllable), which the Classical style drops (trFaClassical) */
 function trFaRo(ro, ur) {
-  var s = String(ro || '').replace(/kH/g, 'ḳh').replace(/gH/g, 'ġh').replace(/zH/g, 'zh').replace(/\.h/g, 'ḥ');
+  var s = String(ro || '').replace(/aa/g, 'ā').replace(/ii/g, 'ī').replace(/uu/g, 'ū').replace(/kH/g, 'ḳh').replace(/gH/g, 'ġh').replace(/zH/g, 'zh').replace(/\.h/g, 'ḥ');
   var ain = /ع/.test(ur || ''), ham = /[ئءؤ]/.test(ur || '');
   if (ain && !ham) return s.replace(/\./g, 'ʿ');
   if (ham && !ain) return s.replace(/\./g, 'ʾ');

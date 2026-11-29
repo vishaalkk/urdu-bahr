@@ -30,6 +30,10 @@ ok(pc('makhfiya', 0, false) === 'guess', 'makhfiya is a guess');
 ok(pc('ʿālam', 0, false) === 'known', 'a marked word the lists spell is known');
 ok(pc('ṭhaṭhaṛāṭ', 0, false) === 'typed', 'a marked word no list has is typed');
 ok(pc('e', 1, true) === 'conn', 'e after a hyphen is a joiner');
+// Fārsī set by the reader is not guessed again word by word; the Persian list's notation is ours (iiñ → īn), its ñ kept in the reading
+const fa1 = build('بشنو این نی چون شکایت می‌کند', { input: 'fa' }).lines[0];
+ok(/ īn /.test(fa1.out.ro) && / chūn /.test(fa1.out.ro) && /mī-kunad$/.test(fa1.out.ro) && !/[ñ]|ii|uu|aa/.test(fa1.out.ro), 'Fārsī input: Classical Roman, no Urdu reading, no notation leak: ' + fa1.out.ro);
+ok(/īñ/.test(fa1.out.roRead), 'the reading keeps the nūn the meter does not count (īñ): ' + fa1.out.roRead);
 const m1 = build('raazdaar-e-kunto makhfiya');
 ok(m1.lines[0].words.length === 2, 'two words');
 ok(m1.lines[0].words[0].pieces.length === 3, 'a hyphenated word keeps its pieces: ' + m1.lines[0].words[0].pieces.map(p => p.src));
