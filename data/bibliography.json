@@ -2,7 +2,7 @@
   "metadata": {
     "title": "Attributions & Scholarly Citations",
     "description": "Primary academic and computational sources powering the Urdu Meter Handbook and Interactive Studio.",
-    "entries_count": 14
+    "entries_count": 17
   },
   "entries": [
     {
@@ -181,6 +181,49 @@
       "publisher_or_affiliation": "jahanshiri.ir (archived copy, Internet Archive)",
       "canonical_url": "https://web.archive.org/web/20231002155022/https://www.jahanshiri.ir/fa/en/toc-grammar",
       "summary": "Reference for where Persian grammar allows an unwritten iẓāfat (not after prepositions, pronouns or verbs, not before a verb or preposition), which the Persian scanner uses to guess the iẓāfat that plain pasted text leaves out."
+    },
+    {
+      "id": "dakshina_2020",
+      "tag": "Casual Roman Typing Data",
+      "authors": [
+        "Brian Roark",
+        "Lawrence Wolf-Sonkin",
+        "Christo Kirov",
+        "Sabrina J. Mielke",
+        "Cibu Johny",
+        "Işın Demirşahin",
+        "Keith Hall"
+      ],
+      "title": "Processing South Asian Languages Written in the Latin Script: the Dakshina Dataset",
+      "year": "2020",
+      "publisher_or_affiliation": "Proceedings of LREC 2020; Google Research. Dataset licensed CC BY-SA 4.0.",
+      "canonical_url": "https://github.com/google-research-datasets/dakshina",
+      "summary": "Urdu words and sentences romanized by native speakers. The Transliterator learns from its training split how people type each sound (scripts/learn_typing.js → data/typing_costs.json), and its test split is the benchmark for real casual typing (tests/benchmark_dakshina.js)."
+    },
+    {
+      "id": "makhzan",
+      "tag": "Urdu Word Frequencies",
+      "authors": [
+        "Zeerak Ahmed",
+        "et al."
+      ],
+      "title": "Maḵẖzan: an Urdu text corpus",
+      "year": "",
+      "publisher_or_affiliation": "GitHub (zeerakahmed/makhzan). MIT license.",
+      "canonical_url": "https://github.com/zeerakahmed/makhzan",
+      "summary": "6.3 million words of edited Urdu prose. Its word counts, with the Rekhta poets', settle which of two words typed the same way is shown first (scripts/build_word_freq.js → data/word_freq.json)."
+    },
+    {
+      "id": "snell_braj_in_brief",
+      "tag": "Braj Bhāṣā Grammar",
+      "authors": [
+        "Rupert Snell"
+      ],
+      "title": "Braj in Brief: An introduction to literary Braj Bhāṣā",
+      "year": "",
+      "publisher_or_affiliation": "University of Texas at Austin, Texas ScholarWorks repository",
+      "canonical_url": "https://repositories.lib.utexas.edu/bitstreams/017abc80-c44a-4339-89e5-811f55596edf/download",
+      "summary": "A short grammar of literary Braj taught through the dohas of Vṛnd. Reference for the Braj forms the Transliterator reads in typed qavvālī and bhajan lyrics, such as the perfective -yo after a vowel stem (āyau, gayau, bhayau: آیو, گیو, بھیو). Only grammatical patterns are used; no word list is taken from it."
     }
   ]
 }

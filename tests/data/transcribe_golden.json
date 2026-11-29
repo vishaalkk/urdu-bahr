@@ -385,6 +385,13 @@
    "tier": "known",
    "scan": "بھید"
   },
+  "bhayi": {
+   "ur": "بھئی",
+   "ro": "bhaʾī",
+   "hi": "भई",
+   "tier": "known",
+   "scan": "بھئی"
+  },
   "bhejoonga": {
    "ur": "بھیجوں گا",
    "ro": "bhejūñ gā",
@@ -1050,6 +1057,13 @@
    "tier": "known",
    "scan": "ہمیں"
   },
+  "humko": {
+   "ur": "ہم کو",
+   "ro": "ham ko",
+   "hi": "हम को",
+   "tier": "known",
+   "scan": "ہم کو"
+  },
   "humne": {
    "ur": "ہم نے",
    "ro": "ham ne",
@@ -1098,6 +1112,20 @@
    "hi": "हुई",
    "tier": "known",
    "scan": "ہوئی"
+  },
+  "inke": {
+   "ur": "ان کے",
+   "ro": "in ke",
+   "hi": "इन के",
+   "tier": "known",
+   "scan": "ان کے"
+  },
+  "inki": {
+   "ur": "ان کی",
+   "ro": "in kī",
+   "hi": "इन की",
+   "tier": "known",
+   "scan": "ان کی"
   },
   "inko": {
    "ur": "ان کو",
@@ -1217,6 +1245,27 @@
    "hi": "जाए",
    "tier": "known",
    "scan": "جائے"
+  },
+  "jinke": {
+   "ur": "جن کے",
+   "ro": "jin ke",
+   "hi": "जिन के",
+   "tier": "known",
+   "scan": "جن کے"
+  },
+  "jinki": {
+   "ur": "جن کی",
+   "ro": "jin kī",
+   "hi": "जिन की",
+   "tier": "known",
+   "scan": "جن کی"
+  },
+  "jinko": {
+   "ur": "جن کو",
+   "ro": "jin ko",
+   "hi": "जिन को",
+   "tier": "known",
+   "scan": "جن کو"
   },
   "kahat": {
    "ur": "کہت",
@@ -1498,6 +1547,20 @@
    "tier": "derived",
    "scan": "لیجیے گا"
   },
+  "maharaj": {
+   "ur": "مہاراج",
+   "ro": "mahārāj",
+   "hi": "महाराज",
+   "tier": "known",
+   "scan": "مہاراج"
+  },
+  "maharaja": {
+   "ur": "مہاراجا",
+   "ro": "mahārājā",
+   "hi": "महाराजा",
+   "tier": "known",
+   "scan": "مہاراجا"
+  },
   "mail": {
    "ur": "میل",
    "ro": "mail",
@@ -1546,6 +1609,27 @@
    "hi": "मिलाई",
    "tier": "known",
    "scan": "ملائی"
+  },
+  "mora": {
+   "ur": "مورا",
+   "ro": "morā",
+   "hi": "मोरा",
+   "tier": "known",
+   "scan": "مورا"
+  },
+  "more": {
+   "ur": "مورے",
+   "ro": "more",
+   "hi": "मोरे",
+   "tier": "known",
+   "scan": "مورے"
+  },
+  "mori": {
+   "ur": "موری",
+   "ro": "morī",
+   "hi": "मोरी",
+   "tier": "known",
+   "scan": "موری"
   },
   "muhabbaten": {
    "ur": "محبّتیں",
@@ -2014,7 +2098,7 @@
    "ro": "taṣvīreñ",
    "hi": "तस्वीरें",
    "tier": "form",
-   "scan": "تسوییرین"
+   "scan": "تسویرین"
   },
   "toh": {
    "ur": "تو",
@@ -2022,6 +2106,20 @@
    "hi": "तो",
    "tier": "known",
    "scan": "تو"
+  },
+  "tohe": {
+   "ur": "توہے",
+   "ro": "tohe",
+   "hi": "तोहे",
+   "tier": "known",
+   "scan": "توہے"
+  },
+  "tumko": {
+   "ur": "تم کو",
+   "ro": "tum ko",
+   "hi": "तुम को",
+   "tier": "known",
+   "scan": "تم کو"
   },
   "uD": {
    "ur": "اڑ",
@@ -2050,6 +2148,20 @@
    "hi": "उड़ा",
    "tier": "known",
    "scan": "اڑا"
+  },
+  "unke": {
+   "ur": "ان کے",
+   "ro": "un ke",
+   "hi": "उन के",
+   "tier": "known",
+   "scan": "ان کے"
+  },
+  "unki": {
+   "ur": "ان کی",
+   "ro": "un kī",
+   "hi": "उन की",
+   "tier": "known",
+   "scan": "ان کی"
   },
   "unko": {
    "ur": "ان کو",

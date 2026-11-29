@@ -195,7 +195,11 @@ const CASUAL_ALIAS = { ye: 'yih', vo: 'vuh', wo: 'vuh', pe: 'pah', toh: 'to',   
   harchand: 'har-chand',
   garchi: 'garchih', garche: 'garchih',
   jag: 'jag',
-  ghat: 'gha;t', ghaat: 'ghaa;t', nain: 'nain', naina: 'nainaa' };
+  ghat: 'gha;t', ghaat: 'ghaa;t', nain: 'nain',
+  humko: 'ham ko', tumko: 'tum ko', jinko: 'jin ko', jinki: 'jin kii', jinke: 'jin ke', unki: 'un kii', unke: 'un ke', inki: 'in kii', inke: 'in ke',
+  /* Braj (bhajan, qavvālī, kāfī): the possessive mora, more, mori (my) no list has (Pritchett's loose mora is moṛā, turned); tohe (to you) */
+  mora: 'moraa', more: 'more', mori: 'morii', tohe: 'tohe', bhayi: 'bha))ii',   // bhayi: Braj bhaī, became (bhaayi is bhāʾī, brother)
+  maharaj: 'mahaaraaj', maharaja: 'mahaaraajaa' };
 function casualKey(s, level) {   // level 0 strict (long vowels kept), 1 loose, 2 lax (also o~u, e~i): mirrors _casual_key in build_app.py
   s = s.normalize('NFC').toLowerCase().replace(/ć/g, 'ch').replace(/[āáâ]/g, 'aa').replace(/[īíî]/g, 'ii').replace(/[ūúû]/g, 'uu').replace(/ee/g, 'ii').normalize('NFD').replace(/[̀-ͯ]/g, '')
     .replace(/;g/g, 'gh').replace(/;x/g, 'kh').replace(/[;.:()'’‘ʿʾ-]/g, '').replace(/oo/g, 'uu').replace(/w/g, 'v');
@@ -799,7 +803,7 @@ function tryUrMorphDecompose(plain) {
   }
 
   // 2. Vowel-stem future 1st person: basaaungaa, sajaaoonga, chhuraaoonga, banaaunga, aaungaa, etc.
-  m = s.match(/^([a-zāīū]*?)(?:a|aa)(?:oo|uu|u)ng(a|aa|i|ii)$/);
+  m = s.match(/^([a-zāīū]*?)(?:a|aa)(?:oo|uu|u|o)ng(a|aa|i|ii)$/);   // -ongi too: jaongi, as Indian typists write it
   if (m) {
     const isF = m[2].startsWith('i');
     const stem = stemClean(m[1]);
@@ -961,6 +965,10 @@ function casualPiece(piece, i, tokHasHyphen, prev, next) {
     const n = (typeof KI_NEXT !== 'undefined' && KI_NEXT[casualKey(next.split('-')[0], 1)]) || null;
     return { s: n ? (n[1] > 2 * n[0] ? 'kii' : 'kih') : 'kii', tier: 'known' };
   }
+  /* Braj's perfective -yau / -yo after a vowel stem (Snell, Braj in Brief, p. 3: आयौ, गयौ, भयौ): aayo, gayo, bhayo are آیو, گیو,
+     بھیو. The lists' nearest words are the imperatives āʾo, gāʾo (آؤ, گاؤ), which an Urdu typist writes aao. A consonant stem
+     (kahyo, sunyo) is already the lists' word. listed: trBuild keeps the rule against the dictionary's tying āʾo form */
+  if (plain.length >= 4 && /^[a-z]*[aā]yo$/.test(plain)) return { s: plain.replace(/ā/g, 'aa'), tier: 'derived', urDec: { listed: true } };
   /* Pritchett's strict and loose matches stand, unless what was typed clearly says another of her spellings (chaand: chāñd, not
      chand; chhup: chhup, not chup); then the poets' verified list; then the closest spelling of either, if a casual typist would
      type it so (casualCands); only then her laxest match (o~u, e~i), which otherwise hijacks khud as khod (کھود) */
@@ -996,7 +1004,14 @@ function casualPiece(piece, i, tokHasHyphen, prev, next) {
   var urDec = (typeof tryUrMorphDecompose === 'function') ? tryUrMorphDecompose(plain) : null;
   if (urDec && urDec.ascii) return { s: urDec.ascii, tier: 'derived', urDec: urDec };
 
-  return { s: rekhtaMarks(piece), tier: 'guess' };
+  return { s: casualGuessVowels(rekhtaMarks(piece)), tier: 'guess' };
+}
+/* a word no list or rule knows is spelled from its letters, so say what a casual typist means by them, not Pue's ASCII: ee and oo
+   are ī and ū (preet: پریت, soojh: سوجھ, not پرییت, سووجھ), a final -ey is -e (hey, pey: ہے, پے), and a final -a after a consonant
+   is an alif (kirpa, aaja, joganya: کرپا, آجا, جوگنیا; Pue's final a is a zabar the script does not write) */
+function casualGuessVowels(s) {
+  if (/[;.)(:]/.test(s)) return s;   // a precise mark was typed: the letter rules read it as typed
+  return s.replace(/ee/gi, 'ii').replace(/oo/gi, 'uu').replace(/ey$/i, 'e').replace(/([b-df-hj-np-tv-z])a$/i, '$1aa');
 }
 function casualRomanLine(line) {
   const toks = line.split(/(\s+)/), words = toks.filter(t => t && !/^\s+$/.test(t));

@@ -465,6 +465,14 @@ ok(run(`casualPiece('avaz', 0, false, '', '')`).s === 'aavaaz', 'avaz stays āv�
 ok(run(`casualPiece('Dil', 0, false, '', '')`).s === 'dil' && run(`casualPiece('Tum', 0, false, '', '')`).s === 'tum', 'a first capital is only a capital');
 ok(/ٹ/.test(run(`lineScripts('luT', { skipKnown: true })`).ur) && !/ت/.test(run(`lineScripts('luT', { skipKnown: true })`).ur), 'luT has ṭ (ٹ): a capital mark is exact');
 ok(run(`casualPiece('jaayega', 0, false, '', '')`).s === 'jaa))e gaa', 'a future is written apart (جائے گا), as an inflection rule spells it');
+// Braj in typed lyrics (qavvālī, bhajan): the rules a word list cannot reach
+ok(run(`casualPiece('jaongi', 0, false, '', '')`).s === 'jaa))uu;N gii', 'jaongi is جاؤں گی: a future typed -ongi');
+ok(run(`casualPiece('preet', 0, false, '', '')`).s === 'priit' && run(`casualPiece('kirpa', 0, false, '', '')`).s === 'kirpaa',
+   'a word no list has: ee is ī (پریت) and a final -a an alif (کرپا)');
+ok(['aayo', 'gayo', 'bhayo'].every(w => { const p = run(`casualPiece(${J(w)}, 0, false, '', '')`);
+     return p.s === w && p.tier === 'derived' && (p.urDec || {}).listed; }),
+   'Braj perfective -yo after a vowel (آیو گیو بھیو), listed so trBuild keeps it against the dictionary\'s imperative āʾo (آؤ)');
+ok(run(`casualPiece('aao', 0, false, '', '')`).s === 'aa))o' && run(`casualPiece('jao', 0, false, '', '')`).s === 'jaa))o', 'the imperatives typed aao, jao stay آؤ, جاؤ');
 
 // 50. Bidirectional collocations (LR rules): settles ambiguous words based on surrounding context
 ok(run(`collocSpelling('rah', 'abhi', 'men')`) === 'raah', 'abhi rah men disambiguates to rāh via LR rule');
