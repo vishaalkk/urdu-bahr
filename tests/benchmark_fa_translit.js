@@ -8,6 +8,9 @@
 //   wrong    the control: the plain line's Roman offered the meter nearest in length that is NOT its own. A reading that only
 //            got looser would raise plain and this together; printed, fails above WRONG_MAX
 //   script   for reference: the Persian engine alone on the plain line (its letters, no Roman)
+//   iẓāfat   the control for the iẓāfat the meter places in plain lines (trFaMeterIzafat): of the -e placed, the share on a word
+//            Ganjoor's editors mark with one (zer, ۀ). A lower bound (they leave many unmarked: dil-e man, shab-e firāq); fails
+//            below IZ_MIN
 // Floors: tests/fa_translit_baseline.json (plain, marked); a fall fails, --update raises them.
 // Run: node tests/benchmark_fa_translit.js [--update] [--misses=N]
 const fs = require('fs'), path = require('path');
@@ -15,7 +18,7 @@ const { loadPage } = require('./lib_page');
 const { checkFloors } = require('./lib_bench');
 const ROOT = path.join(__dirname, '..');
 const MISSES = +((process.argv.find(a => a.startsWith('--misses=')) || '=0').split('=')[1]);
-const WRONG_MAX = 5;
+const WRONG_MAX = 5, IZ_MIN = 35;
 const FAE = require('../scripts/lib_fa_scan').loadFaEngine();
 const { run } = loadPage();
 const J = JSON.stringify;
@@ -27,9 +30,12 @@ const meterLen = id => { const m = FAE.Scan.METERS.find(x => String(x.id) === id
 const unmarked = l => l.replace(/[ً-ٕ]/g, '').replace(/ۀ/g, 'ه');
 const family = id => [id, ...(PAIRED.get(id) || [])];
 /* the Transliterator's Roman of each line of a ghazal, as pasted (one paste, the language detected as the app does) */
-const romanOf = lines => run(`(function (T) { return trBuild(T.join('\\n'), { choices: {} }).lines.map(function (l) { return l.blank ? '' : (l.out.roRead != null ? l.out.roRead : l.out.ro); }); })(${J(lines)})`);
+/* -> [{ ro, iz }]: the reading's Roman, and per word whether the meter placed its iẓāfat */
+const romanOf = lines => run(`(function (T) { return trBuild(T.join('\\n'), { choices: {} }).lines.map(function (l) {
+  return l.blank ? { ro: '', iz: [] } : { ro: l.out.roRead != null ? l.out.roRead : l.out.ro, iz: l.words.map(function (w) { return !!w.izMeter; }) }; }); })(${J(lines)})`);
+const izMarked = w => /\u0650$|ۀ$|ه\u0654$/.test(w.replace(/[؟،!?.,:؛»«"]+$/, ''));
 
-const c = { n: 0, plain: 0, marked: 0, wrong: 0, script: 0 };
+const c = { n: 0, plain: 0, marked: 0, wrong: 0, script: 0, izN: 0, izOk: 0 };
 const misses = [];
 for (const t of testset) {
   const m = faMeters.get(t.metre_id);
@@ -38,7 +44,11 @@ for (const t of testset) {
   const own = new Set(want.flatMap(family));
   const L = Math.min(...[...own].map(meterLen));
   const other = new Set(family(COMMON.filter(x => !own.has(x)).sort((x, y) => Math.abs(meterLen(x) - L) - Math.abs(meterLen(y) - L))[0]));
-  const plain = t.lines.map(unmarked), roPlain = romanOf(plain), roMarked = romanOf(t.lines);
+  const plain = t.lines.map(unmarked), outPlain = romanOf(plain), roPlain = outPlain.map(x => x.ro), roMarked = romanOf(t.lines).map(x => x.ro);
+  t.lines.forEach((l, i) => {
+    const gw = l.split(/\s+/).filter(Boolean), iz = outPlain[i].iz;
+    if (gw.length === iz.length) gw.forEach((w, k) => { if (iz[k]) { c.izN++; if (izMarked(w)) c.izOk++; } });
+  });
   plain.forEach((l, i) => {
     let res;
     try { res = FAE.Scan.scanLine(FAE.ctx.faProsodyText(FAE.ctx.faScanText(l))); } catch (e) { return; }
@@ -54,7 +64,10 @@ const pct = x => +(100 * x / Math.max(1, c.n)).toFixed(2);
 const now = { n: c.n, plain: pct(c.plain), marked: pct(c.marked) };
 console.log(`Fārsī Roman scanned against Ganjoor's meter (${c.n} lines of ${testset.length} ghazals): plain ${now.plain}%  marked ${now.marked}%`
   + `  · wrong meter ${pct(c.wrong)}% (max ${WRONG_MAX})  · script engine alone ${pct(c.script)}%`);
+const izPct = +(100 * c.izOk / Math.max(1, c.izN)).toFixed(2);
+console.log(`  iẓāfat placed by the meter: ${c.izN}, on a word Ganjoor marks with one ${izPct}% (min ${IZ_MIN})`);
 misses.forEach(x => console.log('  ' + x));
 let code = checkFloors(path.join(__dirname, 'fa_translit_baseline.json'), now, ['plain', 'marked']);
+if (c.izN && izPct < IZ_MIN) { console.log(`FAIL: of the iẓāfat placed by the meter only ${izPct}% are on a word Ganjoor marks (min ${IZ_MIN})`); code = 1; }
 if (pct(c.wrong) > WRONG_MAX) { console.log(`FAIL: the Roman fits a meter not its own on ${pct(c.wrong)}% of lines (max ${WRONG_MAX})`); code = 1; }
 process.exitCode = code;

@@ -34,6 +34,10 @@ ok(pc('e', 1, true) === 'conn', 'e after a hyphen is a joiner');
 const fa1 = build('بشنو این نی چون شکایت می‌کند', { input: 'fa' }).lines[0];
 ok(/ īn /.test(fa1.out.ro) && / chūn /.test(fa1.out.ro) && /mī-kunad$/.test(fa1.out.ro) && !/[ñ]|ii|uu|aa/.test(fa1.out.ro), 'Fārsī input: Classical Roman, no Urdu reading, no notation leak: ' + fa1.out.ro);
 ok(/īñ/.test(fa1.out.roRead), 'the reading keeps the nūn the meter does not count (īñ): ' + fa1.out.roRead);
+// Persian lines: the iẓāfat the script does not write, placed by the meter the lines share (trFaMeterIzafat); a line alone gets none
+const fa2 = build('ای نسیم سحر آرامگه یار کجاست\nمنزل آن مه عاشق کش عیار کجاست\nشب تار است و ره وادی ایمن در پیش\nآتش طور کجا موعد دیدار کجاست').lines;
+ok(/nasīm-e sahar ārāmgah-e yār/.test(fa2[0].out.ro) && /shab-e tār/.test(fa2[2].out.ro) && /نسیمِ/.test(fa2[0].out.ur), 'Hafiz: nasīm-e sahar ārāmgah-e yār, shab-e tār: ' + fa2.map(l => l.out.ro).join(' / '));
+ok(!/-e /.test(build('ای نسیم سحر آرامگه یار کجاست').lines[0].out.ro), 'a single Persian line: no meter to hold it to, no iẓāfat guessed');
 const m1 = build('raazdaar-e-kunto makhfiya');
 ok(m1.lines[0].words.length === 2, 'two words');
 ok(m1.lines[0].words[0].pieces.length === 3, 'a hyphenated word keeps its pieces: ' + m1.lines[0].words[0].pieces.map(p => p.src));

@@ -534,7 +534,79 @@ function trBuild(text, opts) {
     line.out = { ro: trLineText(words, 'ro'), roRead: trLineText(words, 'roRead'), hi: trLineText(words, 'hi'), ur: trLineText(words, 'ur'), fa: trLineText(words, 'fa') };
     return line;
   });
+  trFaMeterIzafat(lines);
   return { lines: lines, stats: stats };
+}
+
+/* Persian lines read from script: the iẓāfat the script leaves unwritten, placed by the meter. Each line's reading is tried as it
+   is and with an iẓāfat where Persian grammar allows one (faIzafatSlots; not before a pause), fewest first, at most three, and
+   scanned by its Roman (faRomanFits on ScanFa). The meter is the one most lines fit as read (by the Roman or the script engine),
+   as Scan holds a pasted ghazal to the meter its lines share (faPastedRescue); when no meter has half the lines so (a couplet or
+   two), the one the most lines reach with their iẓāfat (ties: the fewest). Nothing for a single line, or when fewer than half
+   reach one. Each
+   line then takes the fewest iẓāfat that fit that meter (w.izMeter). Judged by tests/benchmark_fa_translit.js (plain; the
+   wrong-meter and iẓāfat controls). */
+var TR_IZ_CACHE = {};
+function trFaMeterIzafat(lines) {
+  if (typeof ScanFa === 'undefined' || typeof faRomanFits !== 'function' || typeof faIzafatSlots !== 'function') return;
+  var fa = lines.filter(function (l) {
+    return !l.blank && !l.verified && l.words.some(function (w) { return !w.plain; }) &&
+      l.words.every(function (w) { return w.plain || (w.lang === 'fa' && w.pieces.every(function (p) { return p.script; })); });
+  });
+  if (fa.length < 2) return;
+  var inPair = {}; SCAN_PAIRS.forEach(function (g) { g.forEach(function (id) { inPair[id] = 1; }); });
+  var groups = ScanFa.METERS.map(function (m) { return m.id; }).filter(function (id) { return !inPair[id] && id !== 'H'; })
+    .map(function (id) { return [String(id)]; }).concat(SCAN_PAIRS.map(function (g) { return g.map(String); }));
+  var all = new Set([].concat.apply([], groups));
+  var roOf = function (ws, at) {
+    return ws.map(function (w, i) { return at.indexOf(i) < 0 ? w.out.roRead : w.out.roRead.replace(/ñ$/, 'n') + (/[aeiouāīū]$/.test(w.out.roRead) ? '-ye' : '-e'); }).join(' ');
+  };
+  /* per line: for each meter it can reach, the fewest iẓāfat that reach it ({id: [word indexes]}) */
+  var info = fa.map(function (l) {
+    var ws = l.words.filter(function (w) { return !w.plain; }), key = l.src + '|' + ws.map(function (w) { return w.out.roRead; }).join(' ');
+    if (TR_IZ_CACHE[key]) return Object.assign({ l: l, ws: ws }, TR_IZ_CACHE[key]);
+    var res, reach = {};
+    try { res = ScanFa.scanLine(faScanText(l.src)); } catch (e) { return null; }
+    var slots = faIzafatSlots(ws.map(function (w) { return faScanSpelling(w.pieces.map(function (p) { return p.src; }).join('')); }))
+      .filter(function (i) { return !/[،,؛;:!?؟.۔]/.test(ws[i].trail || ''); });   // a pause ends the phrase: no iẓāfat before it
+    var sets = [[]];
+    slots.forEach(function (i) { sets = sets.concat(sets.filter(function (x) { return x.length < 3; }).map(function (x) { return x.concat(i); })); });
+    sets.sort(function (a, b) { return a.length - b.length; });
+    sets.forEach(function (at) {
+      try { faRomanFits(ScanFa, res, roOf(ws, at), all).forEach(function (f) { var id = String(f.meter.id); if (f.c <= 2 && !reach[id]) reach[id] = at; }); } catch (e) { /* unreadable */ }
+    });
+    var script = {};   // the meters the script engine fits as written: a vote for the meter, not a reading
+    (res.fits || []).forEach(function (f) { if (f.c <= 2) script[String(f.meter.id)] = 1; });
+    TR_IZ_CACHE[key] = { reach: reach, script: script };
+    return { l: l, ws: ws, reach: reach, script: script };
+  });
+  var vote = function (most) {
+    var best = null;
+    groups.forEach(function (g) {
+      var n = 0, iz = 0;
+      info.forEach(function (x) {
+        if (!x) return;
+        var at = g.map(function (id) { return x.reach[id]; }).filter(function (a) { return a && a.length <= most; }).sort(function (a, b) { return a.length - b.length; })[0];
+        if (at) { n++; iz += at.length; } else if (!most && g.some(function (id) { return x.script[id]; })) n++;
+      });
+      if (n && (!best || n > best.n || (n === best.n && iz < best.iz))) best = { g: g, n: n, iz: iz };
+    });
+    return best && best.n >= 2 && best.n * 2 >= fa.length ? best : null;
+  };
+  var best = vote(0) || vote(3);
+  if (!best) return;
+  info.forEach(function (x) {
+    if (!x) return;
+    var at = best.g.map(function (id) { return x.reach[id]; }).filter(Boolean).sort(function (a, b) { return a.length - b.length; })[0];
+    if (!at || !at.length) return;
+    at.forEach(function (i) {
+      var w = x.ws[i], read = roOf([w], [0]), ur = /ہ$/.test(w.out.ur) ? w.out.ur.replace(/ہ$/, 'ۂ') : w.out.ur + 'ِ';
+      w.out.roRead = read; w.out.roClass = trFaClassical(read); w.out.rom = trToModernRo(w.out.roClass); w.out.ro = trStyleRo(w.out.roClass);
+      w.out.hi = (w.out.hi || '') + '-ए'; w.out.ur = ur; w.out.fa = trUrToFa(ur); w.izMeter = true;
+    });
+    var ws = x.l.words;
+    x.l.out = { ro: trLineText(ws, 'ro'), roRead: trLineText(ws, 'roRead'), hi: trLineText(ws, 'hi'), ur: trLineText(ws, 'ur'), fa: trLineText(ws, 'fa') };
+  });
 }
 
 /* one word's three scripts. Ascii-backed pieces go through the parser together (it knows iẓāfat across a hyphen);
