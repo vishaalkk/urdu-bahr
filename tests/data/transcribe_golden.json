@@ -931,6 +931,13 @@
    "tier": "known",
    "scan": "گئیں"
   },
+  "ge": {
+   "ur": "گے",
+   "ro": "ge",
+   "hi": "गे",
+   "tier": "known",
+   "scan": "گے"
+  },
   "ghaDi": {
    "ur": "گھڑی",
    "ro": "ghaṛī",
@@ -965,6 +972,13 @@
    "hi": "घट",
    "tier": "known",
    "scan": "گھٹ"
+  },
+  "gi": {
+   "ur": "گی",
+   "ro": "gī",
+   "hi": "गी",
+   "tier": "known",
+   "scan": "گی"
   },
   "gul": {
    "ur": "گل",

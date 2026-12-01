@@ -9097,6 +9097,8 @@ const CASUAL_ALIAS = { ye: 'yih', vo: 'vuh', wo: 'vuh', pe: 'pah', toh: 'to',   
   hum: 'ham', humein: 'hame;N', humne: 'ham ne', unko: 'un ko', inko: 'in ko', usko: 'us ko', isko: 'is ko',
   aake: 'aa ke', jaake: 'jaa ke', hoke: 'ho ke', karke: 'kar ke',
   gayen: 'ga))ii;N', gayein: 'ga))ii;N',
+  gi: 'gii', ge: 'ge',   // the future's -gī -ge written apart (ho gi, kare ge): Pritchett joins them, so the list's only gi / ge is gaʾī / gaʾe,
+                         // which Dakshina's typists write gayi / gaye (گی is typed gi 51 times, گئی never)
   gaaye: 'gaa))e', gaae: 'gaa))e', gaayi: 'gaa))ii', gaayee: 'gaa))ii',
   roye: 'ro))e',
   dhoyi: 'dho))ii', dhoyee: 'dho))ii',
@@ -9306,6 +9308,7 @@ function typingCost(T, C) {
     for (const [str, w0] of SOUND_TYPED[c] || [[c, 0]]) {
       let w = w0;
       if ((c === 'a' || c === 'i') && str === 'e' && (next === 'h' || next === 'ḥ' || next === 'ʿ')) w = 0.25;   // kehna, mehmaan, eʿtibaar
+      else if (c === 'a' && str === 'e' && next === 'r' && j === m - 2) w = 0.35;                                // a final -ar typed -er (jidher, ander: a quarter of Dakshina's)
       else if (c === 'ā' && str === 'a' && j === m - 1) w = 0.1;                                                 // a final ā typed a (kya)
       ways.set(str, w);
     }
@@ -13169,10 +13172,13 @@ const DICT_STORE = {
     /* ranked by how close the form's Roman is to what was typed, then the corpora's own spelling of the word (their vowels:
        muḥabbat, not Platts' maḥabbat), then a word the corpora use, then the one Platts lists more phrases under */
     const seen = f => typeof wordAscii === 'function' && !!wordAscii(asciiToScripts(f.base).ur || '');
-    const all = knownForms(typed);
-    (idx.get(formKey(typed)) || []).filter(formChecked).forEach(f => { if (!all.some(o => o.ascii === f.ascii)) all.push(f); });
+    /* and as a short a typed e before h (kehlati: kahlātī), the habit typedKeys undoes for the lists */
+    const tv = [...new Set([typed, typed.replace(/e(?=h)/g, 'a')])], all = [];
+    const add = f => { if (!all.some(o => o.ascii === f.ascii)) all.push(f); };
+    tv.forEach(t => knownForms(t).forEach(add));
+    tv.forEach(t => (idx.get(formKey(t)) || []).filter(formChecked).forEach(add));
     all.forEach(f => {
-      f.dist = typedDistance(typed, f.ro || asciiToScripts(f.ascii).ro || '');
+      f.dist = Math.min(...tv.map(t => typedDistance(t, f.ro || asciiToScripts(f.ascii).ro || '')));
       f.score = (f.known ? 200 : 0) + (seen(f) ? 100 : 0) + Math.min(((f.e && f.e.phrases) || []).length, 15);
     });
     return all.sort((a, b) => a.dist - b.dist || b.score - a.score);

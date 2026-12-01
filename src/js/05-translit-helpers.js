@@ -177,6 +177,8 @@ const CASUAL_ALIAS = { ye: 'yih', vo: 'vuh', wo: 'vuh', pe: 'pah', toh: 'to',   
   hum: 'ham', humein: 'hame;N', humne: 'ham ne', unko: 'un ko', inko: 'in ko', usko: 'us ko', isko: 'is ko',
   aake: 'aa ke', jaake: 'jaa ke', hoke: 'ho ke', karke: 'kar ke',
   gayen: 'ga))ii;N', gayein: 'ga))ii;N',
+  gi: 'gii', ge: 'ge',   // the future's -gī -ge written apart (ho gi, kare ge): Pritchett joins them, so the list's only gi / ge is gaʾī / gaʾe,
+                         // which Dakshina's typists write gayi / gaye (گی is typed gi 51 times, گئی never)
   gaaye: 'gaa))e', gaae: 'gaa))e', gaayi: 'gaa))ii', gaayee: 'gaa))ii',
   roye: 'ro))e',
   dhoyi: 'dho))ii', dhoyee: 'dho))ii',
@@ -386,6 +388,7 @@ function typingCost(T, C) {
     for (const [str, w0] of SOUND_TYPED[c] || [[c, 0]]) {
       let w = w0;
       if ((c === 'a' || c === 'i') && str === 'e' && (next === 'h' || next === 'ḥ' || next === 'ʿ')) w = 0.25;   // kehna, mehmaan, eʿtibaar
+      else if (c === 'a' && str === 'e' && next === 'r' && j === m - 2) w = 0.35;                                // a final -ar typed -er (jidher, ander: a quarter of Dakshina's)
       else if (c === 'ā' && str === 'a' && j === m - 1) w = 0.1;                                                 // a final ā typed a (kya)
       ways.set(str, w);
     }

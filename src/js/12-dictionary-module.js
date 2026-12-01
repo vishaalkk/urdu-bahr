@@ -496,10 +496,13 @@ const DICT_STORE = {
     /* ranked by how close the form's Roman is to what was typed, then the corpora's own spelling of the word (their vowels:
        muḥabbat, not Platts' maḥabbat), then a word the corpora use, then the one Platts lists more phrases under */
     const seen = f => typeof wordAscii === 'function' && !!wordAscii(asciiToScripts(f.base).ur || '');
-    const all = knownForms(typed);
-    (idx.get(formKey(typed)) || []).filter(formChecked).forEach(f => { if (!all.some(o => o.ascii === f.ascii)) all.push(f); });
+    /* and as a short a typed e before h (kehlati: kahlātī), the habit typedKeys undoes for the lists */
+    const tv = [...new Set([typed, typed.replace(/e(?=h)/g, 'a')])], all = [];
+    const add = f => { if (!all.some(o => o.ascii === f.ascii)) all.push(f); };
+    tv.forEach(t => knownForms(t).forEach(add));
+    tv.forEach(t => (idx.get(formKey(t)) || []).filter(formChecked).forEach(add));
     all.forEach(f => {
-      f.dist = typedDistance(typed, f.ro || asciiToScripts(f.ascii).ro || '');
+      f.dist = Math.min(...tv.map(t => typedDistance(t, f.ro || asciiToScripts(f.ascii).ro || '')));
       f.score = (f.known ? 200 : 0) + (seen(f) ? 100 : 0) + Math.min(((f.e && f.e.phrases) || []).length, 15);
     });
     return all.sort((a, b) => a.dist - b.dist || b.score - a.score);
