@@ -226,6 +226,9 @@ button.tr-w:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px;
 /* Interlinear: one column, the text read at full width */
 .tr-in-bar { display: none; }
 #transcribe-section.tr-inter .tr-grid { display: flex; flex-direction: column; gap: var(--sp-3); }
+/* the columns drop their subgrid too: with no parent grid the output box kept only its padding's height and the lines
+   painted over Copy / Scan and Your corrections */
+@media (min-width: 768px) { #transcribe-section.tr-inter .tr-col { display: flex; flex-direction: column; } }
 #transcribe-section.tr-inter .tr-in-bar { display: flex; align-items: center; gap: var(--sp-3); padding: var(--sp-2) var(--sp-3); border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--bg2); }
 .tr-in-bar-text { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; unicode-bidi: plaintext; text-align: start; font-family: var(--serif); color: var(--dim); }
 #transcribe-section.tr-in-folded .tr-input-wrap, #transcribe-section.tr-in-folded .tr-in-foot { display: none; }
