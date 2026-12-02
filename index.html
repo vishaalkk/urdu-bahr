@@ -3438,6 +3438,21 @@ button.tr-w.link, span.tr-w.link { background: color-mix(in srgb, var(--gold) 12
   #transcribe-section.tr-sheet-open { padding-bottom: 55vh; }
 }
 
+/* Where you are (side by side, One script): line numbers in both panes and the caret's line tinted in both (trGutter,
+   trMarkLine). The input's numbers sit in .tr-gutter, a transparent copy of the text over the box that wraps as it does. */
+.tr-gutter { display: none; }
+@media (min-width: 768px) {
+  #transcribe-section:not(.tr-inter) .tr-input-wrap .vi-input { padding-left: 3em; }
+  #transcribe-section:not(.tr-inter) .tr-gutter { display: block; position: absolute; top: 1px; left: 1px; bottom: 1px; width: var(--tr-cw, 0); overflow: hidden; pointer-events: none; border-radius: var(--radius-md, 10px); }
+  .tr-gutter-in { padding: 11px 44px 11px 3em; font-family: var(--serif); font-size: 18px; line-height: 1.6; white-space: pre-wrap; overflow-wrap: break-word; unicode-bidi: plaintext; text-align: start; color: transparent; transform: translateY(calc(-1 * var(--tr-st, 0px))); }
+  .tr-gl { position: relative; margin: 0 -44px 0 -3em; padding: 0 44px 0 3em; }
+  .tr-gl::before, #transcribe-section:not(.tr-inter) .tr-line[data-n]::before { content: attr(data-n); font-family: var(--sans); font-size: var(--fs-xs); color: var(--faint); font-variant-numeric: tabular-nums; text-align: right; unicode-bidi: isolate; direction: ltr; }
+  .tr-gl::before { position: absolute; left: 0; top: 0; width: 2.2em; line-height: calc(18px * 1.6); }
+  #transcribe-section:not(.tr-inter) .tr-line[data-n] { display: grid; grid-template-columns: 2.2em minmax(0, 1fr); column-gap: 0.8em; align-items: baseline; margin: 0 -8px var(--sp-1) -8px; padding: 0 8px; border-radius: 4px; }
+  .tr-gl.on, #transcribe-section:not(.tr-inter) .tr-line.on { background: color-mix(in srgb, var(--ink) 6%, transparent); }
+  .tr-gl.on::before, #transcribe-section:not(.tr-inter) .tr-line.on::before { color: var(--ink); }
+}
+
 /* ===================== CIRCLES (DAWĀʾIR) =====================
    Exact Quiet Manuscript design from initial mockup (bahr_circles_mockup.html).
    Uses shared design tokens from base.css, verse.css, and pages.css. */
@@ -5487,7 +5502,8 @@ button.rmap-row.no.sel, button.rmap-row.no:hover { background: color-mix(in srgb
         <button type="button" id="trInBarBtn" class="btn sm" onclick="trEditInput()">Edit text</button>
       </div>
       <div class="tr-input-wrap vi-box">
-        <textarea id="trIn" rows="3" class="vi-input tr-input-area vi-grow" spellcheck="false" autocapitalize="off" placeholder="Type or paste Roman, Urdu, Fārsī or Hindi" oninput="trOnInput()"></textarea>
+        <div id="trGutter" class="tr-gutter" aria-hidden="true"></div>
+        <textarea id="trIn" rows="3" class="vi-input tr-input-area vi-grow" spellcheck="false" autocapitalize="off" placeholder="Type or paste Roman, Urdu, Fārsī or Hindi" oninput="trOnInput()" onkeyup="trCaret()" onclick="trCaret()" onscroll="trGutterScroll()"></textarea>
         <button type="button" class="vi-clear" aria-label="Clear text" title="Clear" onclick="viClear(this, trClear)">✕</button>
         <button type="button" id="trEmpty" class="btn link sm vi-try" onclick="trSample()">Try a ghazal in casual Roman</button>
       </div>
@@ -5506,7 +5522,7 @@ button.rmap-row.no.sel, button.rmap-row.no:hover { background: color-mix(in srgb
       </div>
 
       <div class="tr-out-wrap">
-        <div id="trOut" class="tr-out"></div>
+        <div id="trOut" class="tr-out" onclick="trOutClick(event)"></div>
       </div>
 
       <div class="tr-pane-foot tr-out-foot">
@@ -23847,7 +23863,7 @@ function trText(model, script) {
 
 /* ---- view ---- */
 
-var TR = { script: 'ro', style: 'classical', open: null, model: null, choices: {}, timer: null, msg: '', dictTarget: null,
+var TR = { script: 'ro', style: 'classical', open: null, model: null, choices: {}, timer: null, msg: '', dictTarget: null, line: -1,
   view: 'one', inter: { ro: true, rom: false, ur: true, fa: false, hi: true }, input: 'auto' };
 /* interlinear row options: [key, toggle button label, row tag] */
 var TR_INTER_ROWS = [
@@ -24284,7 +24300,7 @@ function trLineHtml(l, li) {
     var vtxt = (useClassRo && script === 'ro' && l.out.roClass != null) ? l.out.roClass : l.out[script];
     return '<div ' + trScriptAttrs(script) + '>' + (l.verified ? escapeHtml(vtxt != null ? vtxt : l.out.ro) : l.words.map(function (w, wi) { return trWordHtml(w, li, wi, script, useClassRo); }).join(' ')) + '</div>';
   };
-  if (TR.view !== 'inter') return '<div class="tr-line">' + one(TR.script, false) + '</div>';
+  if (TR.view !== 'inter') return '<div class="tr-line' + (li === TR.line ? ' on' : '') + '" data-line="' + li + '" data-n="' + (li + 1) + '">' + one(TR.script, false) + '</div>';
   return '<div class="tr-line tr-line-inter">' + TR_INTER_ROWS.filter(function (s) { return TR.inter[s[0]]; }).map(function (s) {
     var base = s[0] === 'rom' ? 'ro' : s[0];
     var a = viLangDir(base);
@@ -24319,6 +24335,8 @@ function trRender() {
   var m = TR.model, script = TR.script, has = m.lines.some(function (l) { return !l.blank; });
   host.innerHTML = m.lines.map(trLineHtml).join('');
   if (typeof viGrow === 'function') viGrow(ta);
+  trGutter();
+  trMarkLine(!!ta && typeof document !== 'undefined' && document.activeElement === ta);
 
   var insp = $('trInspector');
   if (insp) {
@@ -24436,10 +24454,61 @@ function trToggleInterStyle(ik) {
 function trOnInput() {
   TR.open = null; TR.msg = '';
   var ta = $('trIn');
-  if (ta) trSave('trText', ta.value);
+  if (ta) { trSave('trText', ta.value); TR.line = trCaretLine(ta); trGutter(); }
   if (TR.timer) clearTimeout(TR.timer);
   TR.timer = setTimeout(trRender, 120);
 }
+/* ---- Where you are (side by side, One script): the input's line numbers, and the caret's line tinted in both panes; a click
+   on an output line puts the caret on its line. The numbers sit in #trGutter, a copy of the text (transparent) laid over the
+   box that wraps as the box does, so a wrapped line keeps one number. Output line i is input line i (trBuild keeps blanks). */
+function trGutterOn() { return TR.view !== 'inter' && !trIsPhone(); }
+function trCaretLine(ta) { return typeof ta.selectionStart === 'number' ? ta.value.slice(0, ta.selectionStart).split('\n').length - 1 : -1; }
+function trGutter() {
+  var g = $('trGutter'), ta = $('trIn');
+  if (!g || !ta || !g.style || typeof g.style.setProperty !== 'function') return;
+  if (!trGutterOn() || !ta.value) { g.innerHTML = ''; return; }
+  g.style.setProperty('--tr-cw', ta.clientWidth + 'px');
+  g.style.setProperty('--tr-st', ta.scrollTop + 'px');
+  g.innerHTML = '<div class="tr-gutter-in">' + ta.value.split('\n').map(function (s, i) {
+    return '<div class="tr-gl' + (i === TR.line ? ' on' : '') + '" data-n="' + (i + 1) + '">' + (escapeHtml(s) || '\u200b') + '</div>';
+  }).join('') + '</div>';
+}
+function trGutterScroll() { var g = $('trGutter'), ta = $('trIn'); if (g && ta && g.style && g.style.setProperty) g.style.setProperty('--tr-st', ta.scrollTop + 'px'); }
+/* tint line TR.line in both panes; scrollOut: bring the output line into view when it is out of it */
+function trMarkLine(scrollOut) {
+  var mark = function (host, sel, attr) {
+    var el = null;
+    if (!host || typeof host.querySelectorAll !== 'function') return null;
+    Array.prototype.forEach.call(host.querySelectorAll(sel), function (n, i) {
+      var on = (attr ? +n.getAttribute(attr) : i) === TR.line;
+      n.classList.toggle('on', on);
+      if (on) el = n;
+    });
+    return el;
+  };
+  mark($('trGutter'), '.tr-gl', null);
+  var el = mark($('trOut'), '.tr-line[data-line]', 'data-line'), wrap = el && el.closest && el.closest('.tr-out-wrap');
+  if (!scrollOut || !trGutterOn() || !wrap || typeof el.getBoundingClientRect !== 'function') return;
+  var r = el.getBoundingClientRect(), w = wrap.getBoundingClientRect();
+  if (r.top < w.top || r.bottom > w.bottom) wrap.scrollTop += r.top - w.top - wrap.clientHeight / 3;
+}
+function trCaret() {
+  var ta = $('trIn'); if (!ta) return;
+  var li = trCaretLine(ta);
+  if (li !== TR.line) { TR.line = li; trMarkLine(true); }
+}
+function trOutClick(e) {
+  var t = e && e.target, line = t && t.closest && t.closest('.tr-line[data-line]'), ta = $('trIn');
+  if (!line || !ta || !trGutterOn()) return;
+  var li = +line.getAttribute('data-line'), at = ta.value.split('\n').slice(0, li).join('\n').length + (li ? 1 : 0);
+  TR.line = li;
+  trMarkLine(false);
+  if (typeof ta.setSelectionRange === 'function') ta.setSelectionRange(at, at);   // no focus: an open word's panel keeps it
+  var gl = $('trGutter') && $('trGutter').querySelectorAll ? $('trGutter').querySelectorAll('.tr-gl')[li] : null;
+  if (gl && (gl.offsetTop < ta.scrollTop || gl.offsetTop + gl.offsetHeight > ta.scrollTop + ta.clientHeight)) ta.scrollTop = gl.offsetTop - ta.clientHeight / 3;
+}
+if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') window.addEventListener('resize', function () { trGutter(); });
+
 function trSetScript(s) { TR.script = s; trSave('trScript', s); trRender(); }
 function trSetStyle(s) { TR.style = s === 'modern' ? 'modern' : 'classical'; trSave('trRomanStyle', TR.style); trRender(); }
 function trOpen(li, wi) {

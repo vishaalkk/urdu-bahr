@@ -17,7 +17,8 @@
         <button type="button" id="trInBarBtn" class="btn sm" onclick="trEditInput()">Edit text</button>
       </div>
       <div class="tr-input-wrap vi-box">
-        <textarea id="trIn" rows="3" class="vi-input tr-input-area vi-grow" spellcheck="false" autocapitalize="off" placeholder="Type or paste Roman, Urdu, Fārsī or Hindi" oninput="trOnInput()"></textarea>
+        <div id="trGutter" class="tr-gutter" aria-hidden="true"></div>
+        <textarea id="trIn" rows="3" class="vi-input tr-input-area vi-grow" spellcheck="false" autocapitalize="off" placeholder="Type or paste Roman, Urdu, Fārsī or Hindi" oninput="trOnInput()" onkeyup="trCaret()" onclick="trCaret()" onscroll="trGutterScroll()"></textarea>
         <button type="button" class="vi-clear" aria-label="Clear text" title="Clear" onclick="viClear(this, trClear)">✕</button>
         <button type="button" id="trEmpty" class="btn link sm vi-try" onclick="trSample()">Try a ghazal in casual Roman</button>
       </div>
@@ -36,7 +37,7 @@
       </div>
 
       <div class="tr-out-wrap">
-        <div id="trOut" class="tr-out"></div>
+        <div id="trOut" class="tr-out" onclick="trOutClick(event)"></div>
       </div>
 
       <div class="tr-pane-foot tr-out-foot">

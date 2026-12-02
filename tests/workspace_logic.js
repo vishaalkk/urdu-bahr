@@ -67,6 +67,11 @@ ok(run('scanView()') === 'cp', 'jumping to a couplet from the map goes back to t
 const ilLine = run(`(function(){ TR.view='inter'; TR.inter={ro:true,rom:true,ur:true,fa:false,hi:false}; var m=trBuild("dil-e nadan tujhe hua kya hai"); return trLineHtml(m.lines[0],0); })()`);
 ok(ilLine.includes('Diacritics') && ilLine.includes('Modern') && ilLine.includes('nādāñ') && ilLine.includes('nadan'), 'interlinear distinguishes diacritical and modern Roman rows');
 ok(run(`(function(){ TR.view='inter'; TR.inter={ro:true,rom:false,ur:true,fa:false,hi:false}; trToggleInterStyle('rom'); trToggleInter('ur'); return TR.inter.ro && TR.inter.rom && !TR.inter.ur; })()`), 'interlinear toggles Classical/Modern and hides scripts independently');
+// Where you are (One script): output line i is input line i, blanks kept, numbered from 1; the caret's line is tinted
+const oneLines = run(`(function(){ TR.view='one'; TR.script='ur'; TR.line=2; var m=trBuild("dil\\n\\nnadan"); return m.lines.map(trLineHtml); })()`);
+ok(oneLines.length === 3 && /data-line="2" data-n="3"/.test(oneLines[2]) && /class="tr-line on"/.test(oneLines[2]) && !/data-n/.test(oneLines[1]),
+   'One script numbers output lines by input line (a blank line keeps its number, unshown) and tints TR.line: ' + oneLines.join(' | '));
+ok(run(`trCaretLine({ value: "a\\nb\\nc", selectionStart: 3 })`) === 1, 'the caret after "a\\nb" is on line 2 (index 1)');
 
 console.log(bad ? `workspace_logic: ${bad} FAILED` : 'workspace_logic: all checks passed');
 process.exit(bad ? 1 : 0);

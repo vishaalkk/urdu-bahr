@@ -275,3 +275,18 @@ button.tr-w.link, span.tr-w.link { background: color-mix(in srgb, var(--gold) 12
   .tr-inspector .tr-close { top: var(--sp-2); inset-inline-end: var(--sp-2); }
   #transcribe-section.tr-sheet-open { padding-bottom: 55vh; }
 }
+
+/* Where you are (side by side, One script): line numbers in both panes and the caret's line tinted in both (trGutter,
+   trMarkLine). The input's numbers sit in .tr-gutter, a transparent copy of the text over the box that wraps as it does. */
+.tr-gutter { display: none; }
+@media (min-width: 768px) {
+  #transcribe-section:not(.tr-inter) .tr-input-wrap .vi-input { padding-left: 3em; }
+  #transcribe-section:not(.tr-inter) .tr-gutter { display: block; position: absolute; top: 1px; left: 1px; bottom: 1px; width: var(--tr-cw, 0); overflow: hidden; pointer-events: none; border-radius: var(--radius-md, 10px); }
+  .tr-gutter-in { padding: 11px 44px 11px 3em; font-family: var(--serif); font-size: 18px; line-height: 1.6; white-space: pre-wrap; overflow-wrap: break-word; unicode-bidi: plaintext; text-align: start; color: transparent; transform: translateY(calc(-1 * var(--tr-st, 0px))); }
+  .tr-gl { position: relative; margin: 0 -44px 0 -3em; padding: 0 44px 0 3em; }
+  .tr-gl::before, #transcribe-section:not(.tr-inter) .tr-line[data-n]::before { content: attr(data-n); font-family: var(--sans); font-size: var(--fs-xs); color: var(--faint); font-variant-numeric: tabular-nums; text-align: right; unicode-bidi: isolate; direction: ltr; }
+  .tr-gl::before { position: absolute; left: 0; top: 0; width: 2.2em; line-height: calc(18px * 1.6); }
+  #transcribe-section:not(.tr-inter) .tr-line[data-n] { display: grid; grid-template-columns: 2.2em minmax(0, 1fr); column-gap: 0.8em; align-items: baseline; margin: 0 -8px var(--sp-1) -8px; padding: 0 8px; border-radius: 4px; }
+  .tr-gl.on, #transcribe-section:not(.tr-inter) .tr-line.on { background: color-mix(in srgb, var(--ink) 6%, transparent); }
+  .tr-gl.on::before, #transcribe-section:not(.tr-inter) .tr-line.on::before { color: var(--ink); }
+}

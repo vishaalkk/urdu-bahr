@@ -166,7 +166,9 @@ Design rules live in `docs/DESIGN_PRINCIPLES.md` — read it before touching any
   lede is one line, "Read as" shows only once there is text, and a scanned text folds into a one-line bar (`scanChrome`,
   `scan-in-folded`; typing or Edit opens it, `scanEditIn`; Scan ▸ `scanGo` and `scanLoadText`, the one way text is put in the box, fold it), and
   the legend stops pinning. The Transliterator:
-  One script | Interlinear (`trView`; Interlinear is full width and folds the input to a bar, `trEditInput`); on phones (<768px) Roman
+  One script | Interlinear (`trView`; One script side by side numbers the lines in both panes and tints the caret's line in both,
+  the output scrolling to it; a click on an output line puts the caret there: `trGutter`, a transparent copy of the text over the
+  box that wraps as it does, `trMarkLine`, `trOutClick`; Interlinear is full width and folds the input to a bar, `trEditInput`); on phones (<768px) Roman
   style and layout sit behind ⋯ (`trMore`) and the word panel is a sheet above the bottom nav (`tr-sheet-open`, `trKeepWordInView`), the input
   override (`trInput`), word drawer with how sure a reading is (`TR_TIER_SURE`), hand-offs `trScanHref` (a line typed in Roman or Devanagari goes to Scan as the Roman read, never as the Urdu written from it, which loses its short vowels) / `scanTranscribeHref`
   and Letters links for Punjabi / Saraiki letters (`trPaGroups`). Gate: `tests/workspace_logic.js`.
