@@ -473,6 +473,11 @@ ok(['aayo', 'gayo', 'bhayo'].every(w => { const p = run(`casualPiece(${J(w)}, 0,
      return p.s === w && p.tier === 'derived' && (p.urDec || {}).listed; }),
    'Braj perfective -yo after a vowel (آیو گیو بھیو), listed so trBuild keeps it against the dictionary\'s imperative āʾo (آؤ)');
 ok(run(`casualPiece('aao', 0, false, '', '')`).s === 'aa))o' && run(`casualPiece('jao', 0, false, '', '')`).s === 'jaa))o', 'the imperatives typed aao, jao stay آؤ, جاؤ');
+// Braj verb endings in PARADIGMS: a dictionary verb's form gives the letters a guess cannot (ṭh, ū)
+[['roothiyo', 'روٹھیو'], ['bhuliyo', 'بھولیو'], ['dekhyo', 'دیکھیو'], ['jaavat', 'جاوت'], ['kehlati', 'کہلاتی'], ['aayo', 'آیو']].forEach(([w, ur]) => {
+  const got = build(w).lines[0].out.ur.normalize('NFC');   // the parser writes آ as ا + madda
+  ok(got === ur, `Braj / casual ${w} reads ${ur}: ${got}`);
+});
 
 // 50. Bidirectional collocations (LR rules): settles ambiguous words based on surrounding context
 ok(run(`collocSpelling('rah', 'abhi', 'men')`) === 'raah', 'abhi rah men disambiguates to rāh via LR rule');

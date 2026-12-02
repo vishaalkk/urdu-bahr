@@ -9614,6 +9614,7 @@ function asciiToScripts(asc) {
       if (obj && typeof obj.parse === 'function') out[pair[0]] = obj.parse(asc);
     } catch (e) {}
   });
+  out.ur = out.ur.replace(/\|/g, '');   // a stem | ending join (formJoin): two letters, not a tashdid
   return out;
 }
 
@@ -12816,15 +12817,21 @@ function dictPos(e) {   // the etymology in brackets first is skipped ("(… v.n
    or on the Urdu, and the endings of its forms (Roman, ASCII). Schmidt, Urdu: An Essential Grammar §§ 2–3, 11–14. A vowel stem
    takes ʾ before -e, -ī, -eñ, -ūñ (آئے، سوئیں، بتاؤں); a Persian -ah noun loses its h (پردہ → پردے). Forward, the table inflects a
    dictionary word (dictEntryForms) or a spelling the corpora know (knownForms); backward, it takes a form to the dictionary
-   words it can be (dictLemmas), in Roman or, through the parser's own spelling of the endings (urEndings), in Urdu script. */
+   words it can be (dictLemmas), in Roman or, through the parser's own spelling of the endings (urEndings), in Urdu script.
+   Braj (bhajan, ṭhumrī, kāfī) adds the imperfect participle -at / -vat (oṛhat, āvat), the past -yo (dekhyo; a vowel stem's āyo is the rules') and the
+   polite imperative -iyo (rūṭhiyo, jāʾiyo); karnā, denā, lenā have kiyo kīno kījo, diyo dīno dījo, liyo līno lījo (Kellogg §§ 400 ff.). */
 const VERB_C = [['', ''], ['ā', 'aa'], ['ī', 'ii'], ['e', 'e'], ['īñ', 'ii;N'], ['tā', 'taa'], ['tī', 'tii'], ['te', 'te'], ['tīñ', 'tii;N'],
   ['nā', 'naa'], ['ne', 'ne'], ['nī', 'nii'], ['o', 'o'], ['ūñ', 'uu;N'], ['eñ', 'e;N'], ['iye', 'iye'], ['iyegā', 'iye gaa'],
   ['ūñgā', 'uu;N gaa'], ['ūñgī', 'uu;N gii'], ['egā', 'e gaa'], ['egī', 'e gii'], ['eñge', 'e;N ge'], ['eñgī', 'e;N gii'], ['oge', 'o ge'],
-  ['at', 'at']];
+  ['at', 'at'], ['yo', 'yo'], ['iyo', 'iyo']];
 const VERB_V = [['', ''], ['yā', 'yaa'], ['ʾī', '))ii'], ['ʾe', '))e'], ['ʾīñ', '))ii;N'], ['ʾeñ', '))e;N'], ['ʾūñ', '))uu;N'], ['ʾo', '))o'],
   ['ʾiye', '))iye'], ['tā', 'taa'], ['tī', 'tii'], ['te', 'te'], ['nā', 'naa'], ['ne', 'ne'], ['nī', 'nii'], ['ʾūñgā', '))uu;N gaa'],
-  ['ʾūñgī', '))uu;N gii'], ['ʾegā', '))e gaa'], ['ʾegī', '))e gii'], ['ʾeñge', '))e;N ge'], ['ʾoge', '))o ge']];
+  ['ʾūñgī', '))uu;N gii'], ['ʾegā', '))e gaa'], ['ʾegī', '))e gii'], ['ʾeñge', '))e;N ge'], ['ʾoge', '))o ge'],
+  ['vat', 'vat'], ['ʾiyo', '))iyo']];
 const CONS = /[^aāeīiouū]$/, CONS_A = /[^aeiou;]$|;[a-z]$/;
+/* a stem and its ending in ASCII: the same consonant on both sides is two letters (sun + nā: سننا, bīt + tā: بیتتا), which ASCII
+   writes nn / tt as one with tashdid (سنّا); | keeps them apart, and asciiToScripts drops it from the Urdu */
+function formJoin(sa, a) { return /(^|[^;:.])[b-df-hj-np-tv-z]$/.test(sa) && sa.slice(-1) === a[0] ? sa + '|' + a : sa + a; }   // ;t (ṭ) + t is no double
 /* pos, gender, the dictionary word's ending (Roman ro, ASCII asc), tests on the stem (Roman st, ASCII sa) or on the Urdu (ur),
    the forms; any: an untagged entry may take this class's -oñ */
 const PARADIGMS = [
@@ -12841,8 +12848,9 @@ const PARADIGMS = [
   { pos: 'v', g: '', ro: 'nā', asc: 'naa', st: /[^āouīe]$/, sa: CONS_A, forms: VERB_C }
 ];
 const FORM_IRREGULAR = { 'jānā': [['gayā', 'gayaa'], ['gaʾī', 'ga))ii'], ['gaʾe', 'ga))e'], ['gaʾīñ', 'ga))ii;N']],
-  'karnā': [['kiyā', 'kiyaa'], ['kiye', 'kiye'], ['kījiye', 'kiijiye']], 'denā': [['diyā', 'diyaa'], ['diye', 'diye'], ['dījiye', 'diijiye']],
-  'lenā': [['liyā', 'liyaa'], ['liye', 'liye'], ['lījiye', 'liijiye']], 'honā': [['huʾā', 'hu))aa'], ['huʾī', 'hu))ii'], ['huʾe', 'hu))e'], ['huʾīñ', 'hu))ii;N']],
+  'karnā': [['kiyā', 'kiyaa'], ['kiye', 'kiye'], ['kījiye', 'kiijiye'], ['kiyo', 'kiyo'], ['kīno', 'kiino'], ['kījo', 'kiijo']],
+  'denā': [['diyā', 'diyaa'], ['diye', 'diye'], ['dījiye', 'diijiye'], ['diyo', 'diyo'], ['dīno', 'diino'], ['dījo', 'diijo']],
+  'lenā': [['liyā', 'liyaa'], ['liye', 'liye'], ['lījiye', 'liijiye'], ['liyo', 'liyo'], ['līno', 'liino'], ['lījo', 'liijo']], 'honā': [['huʾā', 'hu))aa'], ['huʾī', 'hu))ii'], ['huʾe', 'hu))e'], ['huʾīñ', 'hu))ii;N']],
   'pīnā': [['piyā', 'piyaa'], ['piye', 'piye'], ['pījiye', 'piijiye']] };
 /* the Urdu spelling of each class's endings, as the parser writes them after a consonant (or a long-ā stem) */
 let _urEndings = null;
@@ -12905,7 +12913,7 @@ function listedFormAscii(word, listed) {
     /* a verb's short a between its stem's last two consonants drops before an ending that opens with a vowel (nikal + e:
        nikle, Pritchett's spelling; utar + eñ: utreñ). A noun keeps it (mausam + oñ: mausamoñ) */
     if (c.P.pos === 'v' && /^[aeiou]/.test(c.a)) sa = sa.replace(LF_SYNCOPE, '$1$2$3');
-    const form = sa + c.a;
+    const form = formJoin(sa, c.a);
     if (dictFoldUr(asciiToScripts(form).ur || '') === w) return form;
   }
   return null;
@@ -12971,8 +12979,8 @@ function dictEntryForms(e) {
     if (!m) return;
     const stem = ro.slice(0, m.index);
     if ((P.st && !P.st.test(stem)) || (P.ur && !P.ur.test(e.ur)) || (!stem && P.pos !== 'v')) return;
-    const base = P.pos === 'v' ? scholarRoToAscii(stem) + 'naa' : scholarRoToAscii(ro, e.ur), sa = scholarRoToAscii(stem);
-    P.forms.forEach(([r, a]) => { if (r && (!untagged || /oñ$/.test(r))) out.push([stem + r, sa + a, base]); });   // (the bare stem is for lookup: بیچ → بیچنا)
+    const sa = scholarRoToAscii(stem), base = P.pos === 'v' ? formJoin(sa, 'naa') : scholarRoToAscii(ro, e.ur);
+    P.forms.forEach(([r, a]) => { if (r && (!untagged || /oñ$/.test(r))) out.push([stem + r, formJoin(sa, a), base]); });   // (the bare stem is for lookup: بیچ → بیچنا)
   });
   return out;
 }
@@ -12992,7 +13000,8 @@ function knownForms(typed) {
       if (P.sa && !P.sa.test(sa)) return;
       const entries = DICT_STORE.lookupDirect(asciiToScripts(known).ur || '');
       if (!entries.some(e => P.pos === 'v' ? e.pos === 'v' : e.pos !== 'v' && (P.pos === 'a' ? e.pos === 'a' : dictGender(e) !== (P.g === 'm' ? 'f' : 'm')))) return;
-      if (!out.some(o => o.ascii === sa + a)) out.push({ ascii: sa + a, base: known, e: entries[0], known: true });
+      const ascii = formJoin(sa, a);
+      if (!out.some(o => o.ascii === ascii)) out.push({ ascii, base: known, e: entries[0], known: true });
     });
   }));
   return out;
@@ -23978,9 +23987,11 @@ function trRivals(p, cands) {
   if (p.script && p.tier === 'poets') return alts.filter(function (c) { return c.tag === 'reading' && casualKey(c.ro, 0) !== casualKey(cands[0].ro || '', 0); }).length;
   if (!/^(known|poets)$/.test(p.tier) || !cands.length || typeof typedDistance !== 'function') return alts.length;
   var own = typedDistance(p.src, cands[0].ro || ''), u0 = dictFoldUr(cands[0].ur || '');
+  var single = function (ur) { return dictFoldUr(ur || '').replace(/(.)\1/g, '$1'); }, typedTwice = /([b-df-hj-np-tv-z])\1/i.test(p.src);
   return alts.filter(function (c) {
     if (c.tag === 'reading' || c.tag === 'phonetic' || dictFoldUr(c.ur || '') === u0) return false;
-    if (c.tag === 'form') return typedDistance(p.src, c.ro || '') <= own;
+    /* a form that only doubles a letter of the list's word (pahchānnā for pahchānā) is a rival when a letter was typed twice */
+    if (c.tag === 'form') return typedDistance(p.src, c.ro || '') <= own && (typedTwice || single(c.ur) !== single(cands[0].ur));
     if (c.tag === 'lexicon') return typedDistance(p.src, c.ro || '') <= own && DICT_STORE.isUrduWord(c.ur);
     return true;
   }).length;

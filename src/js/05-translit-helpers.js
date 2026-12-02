@@ -694,6 +694,7 @@ function asciiToScripts(asc) {
       if (obj && typeof obj.parse === 'function') out[pair[0]] = obj.parse(asc);
     } catch (e) {}
   });
+  out.ur = out.ur.replace(/\|/g, '');   // a stem | ending join (formJoin): two letters, not a tashdid
   return out;
 }
 

@@ -808,9 +808,11 @@ function trRivals(p, cands) {
   if (p.script && p.tier === 'poets') return alts.filter(function (c) { return c.tag === 'reading' && casualKey(c.ro, 0) !== casualKey(cands[0].ro || '', 0); }).length;
   if (!/^(known|poets)$/.test(p.tier) || !cands.length || typeof typedDistance !== 'function') return alts.length;
   var own = typedDistance(p.src, cands[0].ro || ''), u0 = dictFoldUr(cands[0].ur || '');
+  var single = function (ur) { return dictFoldUr(ur || '').replace(/(.)\1/g, '$1'); }, typedTwice = /([b-df-hj-np-tv-z])\1/i.test(p.src);
   return alts.filter(function (c) {
     if (c.tag === 'reading' || c.tag === 'phonetic' || dictFoldUr(c.ur || '') === u0) return false;
-    if (c.tag === 'form') return typedDistance(p.src, c.ro || '') <= own;
+    /* a form that only doubles a letter of the list's word (pahchānnā for pahchānā) is a rival when a letter was typed twice */
+    if (c.tag === 'form') return typedDistance(p.src, c.ro || '') <= own && (typedTwice || single(c.ur) !== single(cands[0].ur));
     if (c.tag === 'lexicon') return typedDistance(p.src, c.ro || '') <= own && DICT_STORE.isUrduWord(c.ur);
     return true;
   }).length;
