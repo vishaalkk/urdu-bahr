@@ -668,6 +668,24 @@ const made = JSON.parse(run(`(function () {
 })()`));
 ok(made.n > 0 && !made.left.length && !made.notation.length, `${made.n} lines without stored Roman or Devanagari: Urdu letters left in ${J(made.left.slice(0, 5))}, notation in ${J(made.notation.slice(0, 5))}`);
 ok(made.iqbal === 'kyā ʿishq ek zindagī mustaʿār kā', 'a line without Roman is read, not mapped letter by letter: ' + made.iqbal);
+// 60. Classical forms explained in the word panel (faVerseNote), typed or pasted, without the dictionary; never on the Urdu word of
+// that spelling, nor against the reading shown
+const noteOf = (t, i, input) => JSON.parse(run(`(function () { var l = trBuild(${J(t)}, ${J(input ? { input } : {})}).lines[0], w = l.words[${i}], n = w.pieces.map(function (p) { return p.note; }).filter(Boolean)[0];
+  return JSON.stringify({ text: n ? n.text : '', ro: w.out.ro, ur: w.out.ur, tap: /^<button/.test(trWordHtml(w, 0, ${i}, 'ur')), html: trEditHtml(w, 'fa') }); })()`));
+for (const [t, i, want] of [['ز دل', 0, 'از|az'], ['ze dil', 0, 'از|az'], ['کز دل', 0, 'کہ|ki'], ['وز دل', 0, '“and from”'], ['زین دل', 0, '“from this”'], ['زان دل', 0, '“from that”'],
+  ['گر دل', 0, 'اگر'], ['ور دل', 0, '“and if”'], ['ار دل', 0, 'اگر'], ['چو دل', 0, 'چون'], ['مه من', 0, 'ماہ'], ['mah-e-man', 0, 'ماہ'], ['شه من', 0, 'شاہ'], ['ره عشق', 0, 'راہ'], ['گه گه', 0, 'گاہ'],
+  ['همی گویم', 0, 'old form of {می'], ['غم مکن', 1, 'don’t do'], ['dil ma-kun', 1, 'don’t do'], ['غم مخور', 1, 'don’t grieve'], ['مینداز مرا', 0, 'نینداز'], ['این به از آن', 1, 'better than this'], ['این به که آن', 1, 'this is better than that'], ['آن به که روم', 1, 'it is better that'], ['راز مگو', 1, 'don’t say'], ['ای دل', 0, 'O heart'], ['ai dil', 0, 'O heart']]) {
+  const n = noteOf(t, i, 'fa');
+  ok(n.text.includes(want) && n.tap && /class="tr-note"/.test(n.html) && !/[{}|]/.test(n.html.match(/<p class="tr-note">.*?<\/p>/)[0]), 'note on ' + t + ': ' + (n.text || 'none') + (n.tap ? '' : ' (cannot be opened)'));
+}
+for (const t of ['z-iin dil', 'dil ma-kun']) ok(noteOf(t, t[0] === 'z' ? 0 : 1).text, 'a verse form typed with its hyphen has its note whatever the line is read as: ' + t);
+for (const [t, i, input] of [['دل مرا', 1, 'fa'], ['مرد من', 0, 'fa'], ['منال من', 0, 'fa'], ['کرده ای', 1, 'fa'], ['نه ای', 1, 'fa'], ['رہ گیا دل', 0, 'ur'], ['گر دل ہو', 0, 'ur'], ['وہ مہ جبیں', 1, 'ur'], ['dil rah gaya', 1, 'ur']])
+  ok(!noteOf(t, i, input).text, 'no classical note on ' + t + ': ' + noteOf(t, i, input).text);
+ok(!noteOf('دل من', 0, 'fa').tap, 'a pasted word with no note stays plain text');
+// "don't": the reading comes from the table the note does, where no list has the word
+const dont = ['مگذر', 'مرنج', 'مینداز', 'میاور', 'منگر', 'مخور', 'مگو'].map(t => build(t, { input: 'fa' }).lines[0].out.ro), dontT = ['ma-khor', 'ma-ranjaan', 'ma-shav'].map(t => build(t, { input: 'fa' }).lines[0].out.ur);
+ok(J(dont) === J(['maguzar', 'maranj', 'mayandāz', 'mayāvar', 'manigar', 'maḳhur', 'magū']) && J(dontT) === J(['مخور', 'مرنجان', 'مشو']), 'ma- + a verb: ' + J(dont) + J(dontT));
+ok(/trOpen\(1,3\)/.test(run(`trFormsHtml(trBuild('پیش خم ابروی بتان سجده سجودی\\nدر مذهب عاشق به از این نیست نمازی'), 'fa')`)), 'the forms under the output open their word');
 console.log(bad ? `${bad} FAILED` : 'transcribe logic: all checks passed');
 process.exit(bad ? 1 : 0);
 

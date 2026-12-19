@@ -538,7 +538,49 @@ function trBuild(text, opts) {
     return line;
   });
   trFaMeterIzafat(lines);
+  lines.forEach(trVerseNotes);
   return { lines: lines, stats: stats };
+}
+
+/* the classical forms of a Persian line (faVerseNote), and a verse form typed with its hyphen in any line (z-īn, ma-kun): p.note for
+   the word panel, w.noted so that a word pasted in script, which has no other spellings to offer, can be opened for it */
+function trVerseNotes(l) {
+  if (l.blank || l.verified) return;
+  var all = [];
+  l.words.forEach(function (w) {
+    w.pieces.forEach(function (p) {
+      if (p.tier === 'conn') return;
+      var s = p.fixed || (p.ascii ? asciiToScripts(p.ascii) : null);
+      if (s && s.ur) all.push({ w: w, p: p, s: s });
+    });
+  });
+  all.forEach(function (x, i) {
+    if (x.w.lang !== 'fa' && !(x.s.decomp && x.s.decomp.whole)) return;
+    x.p.note = faVerseNote(x.s.ur, trFaClassical(x.s.ro || ''), i ? all[i - 1].s.ur : '', all[i + 1] ? all[i + 1].s.ur : '');
+    if (x.p.note) x.w.noted = true;
+  });
+}
+/* a quoted word in a note, {script|Roman}: the script as the line shows it, the Roman in the reader's style */
+function trNoteHtml(note, script) {
+  return '<p class="tr-note">' + escapeHtml(note.text).replace(/\{([^|{}]*)(?:\|([^{}]*))?\}/g, function (m, ur, ro) {
+    return (ur ? '<span class="tr-note-w" lang="fa" dir="rtl">' + (script === 'ur' ? ur : trUrToFa(ur)) + '</span>' : '') +
+      (ro ? (ur ? ' ' : '') + '<i lang="und-Latn">' + trStyleRo(ro) + '</i>' : '');
+  }) + '</p>';
+}
+/* under the output: the classical forms in the text, each opening its word */
+function trFormsHtml(m, script) {
+  var seen = {}, out = [];
+  m.lines.forEach(function (l, li) {
+    (l.words || []).forEach(function (w, wi) {
+      w.pieces.forEach(function (p) {
+        if (!p.note || seen[p.note.key]) return;
+        seen[p.note.key] = 1;
+        var ur = script === 'ur' ? p.note.key : trUrToFa(p.note.key);
+        out.push('<button type="button" class="btn link tr-form" lang="fa" dir="rtl" onclick="trOpen(' + li + ',' + wi + ')">' + ur + '</button>');
+      });
+    });
+  });
+  return out.length ? 'Classical forms here: ' + out.join(' · ') : '';
 }
 
 /* Persian lines read from script: the iẓāfat the script leaves unwritten, placed by the meter. Each line's reading is tried as it
@@ -734,7 +776,7 @@ function trWordHtml(w, li, wi, script, useClassRo) {
   var txt = escapeHtml(trEdge(w.lead, edgeScript) + (body != null ? body : w.out.ro) + trEdge(w.trail, edgeScript));
   var checkCls = w.tier === 'you' ? ' tr-t-you' : (w.needsCheck ? ' tr-t-choice' : '');
   var cls = 'tr-w tr-t-' + w.tier + checkCls;
-  if (!w.reviewable) return '<span class="' + cls + '" data-li="' + li + '" data-wi="' + wi + '">' + txt + '</span>';
+  if (!w.reviewable && !w.noted) return '<span class="' + cls + '" data-li="' + li + '" data-wi="' + wi + '">' + txt + '</span>';
   var on = TR.open && TR.open.li === li && TR.open.wi === wi;
   var note = TR_TIER_NOTE[w.tier] || '';
   return '<button type="button" class="' + cls + (on ? ' on' : '') + '" data-li="' + li + '" data-wi="' + wi + '" aria-expanded="' + (on ? 'true' : 'false') + '" title="' + escapeHtml(note) + '" onclick="trOpen(' + li + ',' + wi + ')">' + txt + '</button>';
@@ -805,7 +847,8 @@ function trEditHtml(w, script) {
   }
   var dictHtml = trDictSectionHtml(w, activePiece, script);
   var sure = '<p class="tr-sure tr-sure-' + escapeHtml(w.tier) + '">' + escapeHtml(TR_TIER_SURE[w.tier] || '') + '</p>';
-  return '<div class="tr-edit" role="group" aria-label="Spellings for ' + escapeHtml(w.src) + '" title="A choice applies to every place this spelling appears.">' + sure + rows.join('') + dictHtml +
+  var notes = w.pieces.map(function (p) { return p.note ? trNoteHtml(p.note, script) : ''; }).join('');
+  return '<div class="tr-edit" role="group" aria-label="' + (rows.length ? 'Spellings for ' : 'About ') + escapeHtml(w.src) + '"' + (rows.length ? ' title="A choice applies to every place this spelling appears."' : '') + '>' + notes + sure + rows.join('') + dictHtml +
     '<button type="button" class="btn ghost sm tr-close" aria-label="Close" onclick="trClose()">×</button></div>';
 }
 
@@ -870,7 +913,8 @@ function trDictSectionHtml(w, activeP, script) {
     if (dCheckW) decomp = dCheckW;
   }
   var morphBanner = '';
-  if (decomp && decomp.morph) {
+  var note = (p && p.note) || null;
+  if (decomp && decomp.morph && !note) {   // a classical form's note says what it is made of
     var morphDesc = decomp.morph;
     if (decomp.pfx && decomp.stem) {
       morphDesc = decomp.pfx + ' (prefix) + ' + decomp.stem + (decomp.stemUr ? ' (' + decomp.stemUr + ')' : '') + (decomp.sfx ? ' + -' + decomp.sfx + ' (suffix)' : '');
@@ -893,6 +937,16 @@ function trDictSectionHtml(w, activeP, script) {
   // Build candidate tabs. DICT_STORE.lookup already folds spellings and finds a form's dictionary word: what is left to try is
   // which spelling of the word to ask with (typed, Urdu, Roman, a compound whole or unspaced)
   var tabs = [];
+  /* a classical form is looked up as the word it stands for (ز as از, مکن as کردن): note.look, which has the form itself too where it is also another word (زین, "saddle") */
+  var single = !(w.pieces && w.pieces.length > 1), look = single && note && note.look;
+  var lookHits = function (x) {
+    var all = DICT_STORE.lookup(x[0]), same = all.filter(function (h) { return dictFoldUr(h.ur) === dictFoldUr(x[0]); });
+    return same.length ? same : all;
+  };
+  (look || []).forEach(function (x, i) {
+    var lh = lookHits(x);
+    if (lh.length) tabs.push({ id: 'n' + i, label: x[0] + ' (' + x[1] + ')', hits: lh, look: x });
+  });
   var wholeHits = src && src.includes('-') ? trLookupFirst([src, src.replace(/-/g, '')]) : [];
   if (!wholeHits.length && w.out && w.out.ur) {
     wholeHits = DICT_STORE.lookup(w.out.ur, 0, { verbFirst: verbForm });
@@ -908,7 +962,7 @@ function trDictSectionHtml(w, activeP, script) {
   }
   if (!wholeHits.length && src && !src.includes('-')) wholeHits = DICT_STORE.lookup(src);
 
-  if (wholeHits.length) {
+  if (wholeHits.length && !tabs.length) {
     var wholeLabel = (w.pieces && w.pieces.length > 1 && w.out && w.out.ur)
       ? (w.out.ur + (w.out.ro ? ' (' + w.out.ro + ')' : ''))
       : (wholeHits[0].ur + ' (' + wholeHits[0].ro + ')');
@@ -921,10 +975,11 @@ function trDictSectionHtml(w, activeP, script) {
       if (isConn) return;
       var ur = (pc.fixed && pc.fixed.ur) || (pc.ascii && asciiToScripts(pc.ascii).ur) || pc.src;
       var ro = (pc.fixed && pc.fixed.ro) || (pc.ascii && asciiToScripts(pc.ascii).ro) || pc.src;
-      var hList = trLookupFirst([ur, ro, pc.src]);
-      tabs.push({ id: String(pi), pi: pi, p: pc, label: ur + ' (' + ro + ')', hits: hList });
+      var pl = pc.note && pc.note.look && pc.note.look[0];
+      var hList = pl ? lookHits(pl) : trLookupFirst([ur, ro, pc.src]);
+      tabs.push({ id: String(pi), pi: pi, p: pc, label: ur + ' (' + ro + ')', hits: hList, look: pl || null });
     });
-  } else if (decomp && decomp.stem) {
+  } else if (decomp && decomp.stem && !tabs.length) {
     var sUr = decomp.stemUr || '';
     var sRo = decomp.stem || '';
     var sHits = trLookupFirst([sUr, sRo]);
@@ -982,6 +1037,7 @@ function trDictSectionHtml(w, activeP, script) {
 
   var activeRo = (p && p.fixed && p.fixed.ro) || (p && p.ro) || (w.out && w.out.ro) || src;
   var activeUr = (p && p.fixed && p.fixed.ur) || (p && p.ascii && typeof asciiToScripts === 'function' && asciiToScripts(p.ascii).ur) || (w.out && w.out.ur) || '';
+  if (activeTab && activeTab.look) { activeUr = activeTab.look[0]; activeRo = activeTab.look[1]; }
   var cleanSrc = trFoldRo(activeRo);
   var isFaMode = (typeof TR !== 'undefined' && TR.script === 'fa') || (w && w.lang === 'fa');
 
@@ -1066,7 +1122,8 @@ function trDictSectionHtml(w, activeP, script) {
   var normHUr = (typeof dictFoldUr === 'function' && h && h.ur) ? dictFoldUr(h.ur) : ((h && h.ur) || '');
   var normCurUr = (typeof dictFoldUr === 'function' && curUr) ? dictFoldUr(curUr) : curUr;
   var isCurReading = h && (normHUr === normCurUr) && (h.ro === curRo);
-  var useBtn = isCurReading
+  /* nothing to apply from the word a form stands for (it would replace ز with از), or to a word pasted in script */
+  var useBtn = (activeTab && activeTab.look) || (p && !trReviewable(p)) ? '' : isCurReading
     ? '<button type="button" class="btn sm tr-dict-use on" disabled title="Currently applied">✓ Applied</button>'
     : '<button type="button" class="btn sm tr-dict-use" onclick="trUseDictReading(' + selIdx + ')" title="Apply ' + escapeHtml((h && (h.ur || h.ro)) || '') + ' to ' + escapeHtml(p ? p.src : '') + '">Use this reading</button>';
 
@@ -1182,6 +1239,8 @@ function trRender() {
     pl.classList.toggle('hidden', !pg.length);
     pl.innerHTML = pg.map(function (g) { return 'The text has ' + (g === 'punjabi' ? 'Punjabi' : 'Saraiki') + ' letters: <a href="#/letters?g=' + g + '">how they are read</a>.'; }).join(' ');
   }
+  var fm = $('trForms');
+  if (fm) { fm.innerHTML = has ? trFormsHtml(m, script) : ''; fm.classList.toggle('hidden', !fm.innerHTML); }
   var inter = TR.view === 'inter';
   /* Interlinear reads full width: the input folds into a one-line bar (Edit text opens it) */
   var sec = $('transcribe-section'), folded = inter && has && !TR.editIn;

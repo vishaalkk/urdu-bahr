@@ -244,6 +244,10 @@ button.tr-w:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px;
 button.tr-w.link, span.tr-w.link { background: color-mix(in srgb, var(--gold) 12%, transparent); border-radius: 3px; }
 .tr-sure { margin: var(--sp-1) 0 var(--sp-2); font-family: var(--sans); font-size: var(--fs-sm); color: var(--dim); max-width: none; }
 .tr-sure-guess, .tr-sure-loose, .tr-sure-derived { color: var(--ink); }
+/* a classical form explained (faVerseNote), and the list of them under the output */
+.tr-note { margin: 0 0 var(--sp-2); padding: 0 36px var(--sp-2) 0; border-bottom: 1px solid var(--line); font-family: var(--serif); font-size: var(--fs-base); line-height: 1.9; color: var(--ink); max-width: none; }
+.tr-note-w { font-family: var(--urdu); font-size: 1.1em; line-height: 1; unicode-bidi: isolate; }
+.btn.link.tr-form { min-height: auto; padding: 0 2px; font-family: var(--urdu); font-size: var(--fs-base); line-height: 1.6; }
 @media (prefers-reduced-motion: reduce) { .tr-script-btn { transition: none; } }
 
 /* Phones: style and layout behind ⋯, the word panel a sheet above the nav */

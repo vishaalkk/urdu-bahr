@@ -776,12 +776,23 @@ function faAffix(pfx, st, stemStr, sfx, hyph) {
 /* Verse's forms typed with a hyphen, which Persian writes as one word (whole: read as one, not piece by piece): the old "don't",
    ma- + a verb (ma-kun مکن; only where the list or the verb table has the word, so mā-sivā stays ماسوا), and az / kih / va cut to one
    letter before a vowel (z-īn زین "from this", k-az کز, v-az وز) */
+function faDontTyped(t) {
+  var f = function (s) { return s.normalize('NFD').replace(/ā|aa/g, 'A').replace(/a\u0304/g, 'A').replace(/[\u0300-\u036f]/g, '').replace(/ee|ii|e/g, 'i').replace(/oo|uu|o/g, 'u').replace(/a[vw]$/, 'au').replace(/khv|khw/g, 'kh').replace(/w/g, 'v'); };
+  var want = f(t);
+  return Object.keys(FA_DONT).find(function (k) { return f(FA_DONT[k][0]) === want; }) || null;
+}
 function faVerseForm(plain) {
   var m = /^ma-([^-]{2,})$/.exec(plain), st, w, r, h;
   if (m) for (w of [m[1], m[1].replace(/o/g, 'u')]) {
     if (!(st = resolveFaStem(w)) || !(faLex['م' + faKey(st.ur)] || FA_VERB_SET.has('م' + faKey(st.ur)))) continue;
     r = faAffix(['ma', 'م', 'ma', 'म'], st, w, null); r.zwnj = r.fa; r.whole = true;
     return r;
+  }
+  /* a verb the lists do not have so (ma-khor, ma-ranjaan, ma-shav): the table of imperatives, by its sounds */
+  if (m) {
+    st = faDontTyped(m[1]);
+    r = st && faDontScripts('م' + st);
+    if (r) return { ur: 'م' + st, fa: trUrToFa('م' + st), ro: 'ma-' + r.ro.slice(2), hi: r.hi, ascii: scholarRoToAscii(r.ro, 'م' + st), whole: true, morph: 'ma + ' + r.ro.slice(2) };
   }
   m = /^([zkv])-(az|[aā]+n|[iī]+n|[uū]+|ar|andar)$/.exec(plain);
   h = m && trFaHits(m[1] + m[2])[0];
@@ -1785,10 +1796,69 @@ function faContextWord(w, prev, next) {
   if (k === 'ای' && !(/ہ$/.test(p) && !/^(کہ|بہ)$/.test(p))) return { ro: 'ai', hi: 'ऐ' };
   return null;
 }
+/* The old "don't": م + a verb's imperative (مکن "don't do"; today نکن). Imperative as written after the م: [its classical Roman,
+   the verb, its Roman, "don't …", what else the word can be, today's form where it is not ن + the imperative]. One table gives the
+   reading of a form no list has (faWordScripts, faVerseForm) and the word panel's note and dictionary entry (faVerseNote), so they
+   agree. Left out: imperatives that make another common word (منال, مرس) */
+const FA_DONT = {
+  'کن': ['kun', 'کردن', 'kardan', 'do'], 'شو': ['shau', 'شدن', 'shudan', 'become'], 'رو': ['rau', 'رفتن', 'raftan', 'go'],
+  'گو': ['gū', 'گفتن', 'guftan', 'say'], 'دہ': ['dih', 'دادن', 'dādan', 'give'], 'زن': ['zan', 'زدن', 'zadan', 'strike'],
+  'خور': ['ḳhur', 'خوردن', 'ḳhurdan', 'eat or drink', '{غم مخور|ġham maḳhur} is “don’t grieve”.'], 'پرس': ['purs', 'پرسیدن', 'pursīdan', 'ask'], 'باش': ['bāsh', 'بودن', 'būdan', 'be'],
+  'جو': ['jū', 'جستن', 'justan', 'seek'], 'جوی': ['jūy', 'جستن', 'justan', 'seek'], 'گیر': ['gīr', 'گرفتن', 'giriftan', 'take'],
+  'کش': ['kush', 'کشتن', 'kushtan', 'kill', 'Read {|makash}, it is “don’t draw” or “don’t bear”.'],
+  'دار': ['dār', 'داشتن', 'dāshtan', 'keep', 'It can also be the noun {|madār}, “orbit, pivot”.', 'نداشتہ باش'],
+  'نہ': ['nih', 'نہادن', 'nihādan', 'put'], 'بر': ['bar', 'بردن', 'burdan', 'carry off'], 'ساز': ['sāz', 'ساختن', 'sāḳhtan', 'make'],
+  'سوز': ['sūz', 'سوختن', 'sūḳhtan', 'burn'], 'بند': ['band', 'بستن', 'bastan', 'bind'], 'نشین': ['nishīn', 'نشستن', 'nishastan', 'sit'],
+  'خواہ': ['ḳhāh', 'خواستن', 'ḳhāstan', 'want'], 'دان': ['dān', 'دانستن', 'dānistan', 'suppose'], 'گرد': ['gard', 'گشتن', 'gashtan', 'turn'],
+  'پیچ': ['pīch', 'پیچیدن', 'pīchīdan', 'twist'], 'شکن': ['shikan', 'شکستن', 'shikastan', 'break'], 'پوش': ['pūsh', 'پوشیدن', 'pūshīdan', 'cover'],
+  'خند': ['ḳhand', 'خندیدن', 'ḳhandīdan', 'laugh'], 'ریز': ['rīz', 'ریختن', 'rīḳhtan', 'spill'], 'ران': ['rān', 'راندن', 'rāndan', 'drive away'],
+  'گذار': ['guzār', 'گذاشتن', 'guzāshtan', 'leave'], 'گذر': ['guzar', 'گذشتن', 'guzashtan', 'pass by'], 'فروش': ['furūsh', 'فروختن', 'furūḳhtan', 'sell'],
+  'خر': ['ḳhar', 'خریدن', 'ḳharīdan', 'buy'], 'ترس': ['tars', 'ترسیدن', 'tarsīdan', 'be afraid'], 'کوش': ['kosh', 'کوشیدن', 'koshīdan', 'strive'],
+  'گریز': ['gurez', 'گریختن', 'gureḳhtan', 'flee'], 'خوان': ['ḳhān', 'خواندن', 'ḳhāndan', 'call or read'], 'رنج': ['ranj', 'رنجیدن', 'ranjīdan', 'take offence'],
+  'رنجان': ['ranjān', 'رنجانیدن', 'ranjānīdan', 'hurt'], 'پندار': ['pindār', 'پنداشتن', 'pindāshtan', 'suppose'], 'نوش': ['nūsh', 'نوشیدن', 'nūshīdan', 'drink'],
+  'مان': ['mān', 'ماندن', 'māndan', 'stay'], 'میر': ['mīr', 'مردن', 'murdan', 'die'], 'نگر': ['nigar', 'نگریستن', 'nigarīstan', 'look'],
+  'گشا': ['gushā', 'گشادن', 'gushādan', 'open'], 'یا': ['yā', 'آمدن', 'āmadan', 'come'], 'یازار': ['yāzār', 'آزردن', 'āzardan', 'hurt'],
+  'یاور': ['yāvar', 'آوردن', 'āvardan', 'bring'], 'یفگن': ['yafgan', 'افگندن', 'afgandan', 'throw', '', 'نیفکن'], 'ینداز': ['yandāz', 'انداختن', 'andāḳhtan', 'throw']
+};
+function faDont(k) { return k[0] === 'م' && Object.prototype.hasOwnProperty.call(FA_DONT, k.slice(1)) ? FA_DONT[k.slice(1)] : null; }
+function faDontScripts(k) {
+  const d = faDont(k), ro = d && 'ma' + d[0];
+  return d ? { ro: ro, hi: asciiToScripts(scholarRoToAscii(ro, k)).hi || '' } : null;
+}
+/* Verse's short and joined forms: [the reading it must have (مہ mah, not mih), the full word or words, meaning, what else it can be] */
+const FA_SHORT = {
+  'ز': [/^z/, [['از', 'az']], '“from” or “than”'], 'کز': [/^kaz/, [['کہ', 'ki'], ['از', 'az']], '“that … from”, “from which”'],
+  'وز': [/^vaz/, [['و', 'va'], ['از', 'az']], '“and from”'], 'زان': [/^zā/, [['از', 'az'], ['آن', 'ān']], '“from that”'],
+  'زین': [/^zī/, [['از', 'az'], ['این', 'īn']], '“from this”', 'It can also be {|zīn}, “saddle”.'],
+  'گر': [/^gar/, [['اگر', 'agar']], '“if”'], 'ار': [/^ar/, [['اگر', 'agar']], '“if”'], 'ور': [/^var/, [['و', 'va'], ['اگر', 'agar']], '“and if”'],
+  'چو': [/^ch/, [['چون', 'chūn']], '“like” or “when”'], 'مہ': [/^mah/, [['ماہ', 'māh']], '“moon” or “month”'],
+  'شہ': [/^shah/, [['شاہ', 'shāh']], '“king”'], 'رہ': [/^rah/, [['راہ', 'rāh']], '“road, way”'],
+  'گہ': [/^gah/, [['گاہ', 'gāh']], '“time” or “place”; {گہ گہ|gah gah} is “now and then”']
+};
+/* What the word panel says about a classical form in a Persian line, or null: its sentence ({script|Roman} marks a quoted word),
+   the dictionary words to look up in its place (ز: از, not زہ; the form itself too where it is also another word). The word as
+   read decides (ro), so the note never says other than the Roman beside it; بہ and ای go by faContextWord, as their reading does */
+function faVerseNote(ur, ro, prev, next) {
+  const k = faKey(ur).replace(/^اے$/, 'ای'), me = '{' + k + '|' + ro + '}', s = Object.prototype.hasOwnProperty.call(FA_SHORT, k) && FA_SHORT[k], d = faDont(k);
+  if (!k || !ro) return null;
+  if (s) return !s[0].test(ro) ? null : { key: k, look: s[1].filter(x => !/^(و|کہ)$/.test(x[0])).concat(s[3] ? [[k, ro]] : []),
+    text: me + ' is ' + (s[1].length > 1 ? '' : 'short for ') + s[1].map(x => '{' + x.join('|') + '}').join(' + ') + ', ' + s[2] + '. Common in verse.' + (s[3] ? ' ' + s[3] : '') };
+  if (d) return !/^ma/.test(ro) ? null : { key: k, look: [[d[1], d[2]]],
+    text: me + ' is “don’t ' + d[3] + '”, from {' + d[1] + '|' + d[2] + '}. Verse says {م} where today’s Persian says {ن}: {' + (d[5] || 'ن' + k.slice(1)) + '}.' + (d[4] ? ' ' + d[4] : '') };
+  if (k === 'ہمی' && /^hamī/.test(ro)) return { key: k,
+    text: me + ' is the old form of {می|mī}, for an ongoing action: {ہمی گویم|hamī gūyam} is today’s {می‌گویم}, “I say”.' };
+  if (!faContextWord(k, prev, next)) return null;
+  if (k === 'بہ' && /^b[ie]h/.test(ro)) return { key: k, look: [['بہ', 'beh']], text: /^کہ$/.test(faKey(next))
+    ? me + ' before {کہ|ki} is “better”: “better than” ({این بہ کہ آن|īn bih ki ān}, “this is better than that”) or “it is better that”. Asking “to whom?”, it is {|ba ki}: {بہ کہ گویم|ba ki gūyam}, “whom shall I tell?”'
+    : me + ' is “better” here, not “to”: {بہ از این|bih az īn} is “better than this”.' };
+  if (k === 'ای' && /^(ai|e)/.test(ro)) return { key: k, look: [['ای', 'ay']], text: me + ' is “O”, said to the one being called: {ای دل|ai dil}, “O heart”.' };
+  return null;
+}
 function faWordScripts(w) {
   const k = faKey(w);
   if (!k) return null;
   let hit = faLookup(k);
+  if (!hit || (faDont(k) && !/^m/.test(hit.ro))) hit = faDontScripts(k) || hit;   // the mined list has مگو as "go", its م lost
   if (hit) return hit;
   const withSuffix = stem => {
     for (const [u, r, h] of FA_SUFFIX) {

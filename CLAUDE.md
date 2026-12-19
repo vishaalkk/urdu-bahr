@@ -130,7 +130,9 @@ Design rules live in `docs/DESIGN_PRINCIPLES.md` — read it before touching any
   (dots → ʿ ʾ, aa ii uu → ā ī ū) and the Classical style writes the ñ as n (`trFaClassical`, Steingass's spelling). The list's `.h` is ḥ only
   in a word spelled with ح; else the dot keeps a plain h apart (maz.hab مذہب): kept in `roRead`, which the meter scans, dropped for show (`trFaSep`). A word a list
   knows is never split by `tryFaDecompose` (namāzī is نمازی, not nā- + maze); one it does split shows its ending joined (kitābam, farmūdī; `faAffix` has the cases that keep a hyphen). Final ی reads -ī, ے reads -e, whichever of the two the list has (`faLookup`). Verse's own forms: `faContextWord` (بہ از / بہ کہ is bih,
-  "better"; ای is ai, "O", except after a participle) and, typed, `faVerseForm` (ma-kun مکن, z-īn زین, k-az کز), both shared with Scan. A typed -ye / -yi is the iẓāfat (`asciiToScripts`: ئے / ۂ, a bare ی in Fārsī). Roman style (Classical / Modern: `trModernWord`'s rules plus a short `TR_MODERN_RO` table, gated by
+  "better"; ای is ai, "O", except after a participle) and, typed, `faVerseForm` (ma-kun مکن, z-īn زین, k-az کز), both shared with Scan. `faVerseNote` explains such a form in the word panel (ز, زین, گر, مہ, ہمی, مکن, بہ از, ای), in
+  Persian lines only and only where the reading shown agrees (رہ in رہ گیا is the Urdu verb); `note.look` is the word the dictionary opens at (ز: از). `FA_DONT` (م + imperative) gives the note
+  and, for a form no list has, the reading. A word pasted in script opens only if it has a note (`w.noted`); the forms are listed under the output (`trForms`). A typed -ye / -yi is the iẓāfat (`asciiToScripts`: ئے / ۂ, a bare ی in Fārsī). Roman style (Classical / Modern: `trModernWord`'s rules plus a short `TR_MODERN_RO` table, gated by
   `tests/benchmark_modern_ro.js` against Dakshina's typed sentences) and a Roman typed in a word's box change only the Roman shown.
 - **Collocations**: `data/collocations.json` (`scripts/build_collocations.py`) holds neighbour rules for typed Roman
   (`collocSpelling` in `05-translit-helpers.js`). Judge changes with `scripts/colloc_benchmark.py` and `scripts/casual_roman_eval.js`
