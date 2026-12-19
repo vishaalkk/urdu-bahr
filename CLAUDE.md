@@ -127,7 +127,10 @@ Design rules live in `docs/DESIGN_PRINCIPLES.md` — read it before touching any
   three floors while keeping the gain (swept 0.05–0.30 × 2–5). Raise them from here, never lower them again. Persian lines read from script get the iẓāfat the script does not write from the meter (`trFaMeterIzafat`, the one place
   the Transliterator scans): the meter most lines fit (or, for a couplet or two, reach with their iẓāfat), then per line the fewest
   iẓāfat where grammar allows one (`faIzafatSlots`, not before a pause) that fit it; nothing for a single line. A Persian word's reading keeps Sufinama's ñ (the nūn the meter does not count after a long vowel); `trFaRo` turns the list's notation into ours
-  (dots → ʿ ʾ, aa ii uu → ā ī ū) and the Classical style writes the ñ as n (`trFaClassical`, Steingass's spelling). Roman style (Classical / Modern: `trModernWord`'s rules plus a short `TR_MODERN_RO` table, gated by
+  (dots → ʿ ʾ, aa ii uu → ā ī ū) and the Classical style writes the ñ as n (`trFaClassical`, Steingass's spelling). The list's `.h` is ḥ only
+  in a word spelled with ح; else the dot keeps a plain h apart (maz.hab مذہب): kept in `roRead`, which the meter scans, dropped for show (`trFaSep`). A word a list
+  knows is never split by `tryFaDecompose` (namāzī is نمازی, not nā- + maze); one it does split shows its ending joined (kitābam, farmūdī; `faAffix` has the cases that keep a hyphen). Final ی reads -ī, ے reads -e, whichever of the two the list has (`faLookup`). Verse's own forms: `faContextWord` (بہ از / بہ کہ is bih,
+  "better"; ای is ai, "O", except after a participle) and, typed, `faVerseForm` (ma-kun مکن, z-īn زین, k-az کز), both shared with Scan. A typed -ye / -yi is the iẓāfat (`asciiToScripts`: ئے / ۂ, a bare ی in Fārsī). Roman style (Classical / Modern: `trModernWord`'s rules plus a short `TR_MODERN_RO` table, gated by
   `tests/benchmark_modern_ro.js` against Dakshina's typed sentences) and a Roman typed in a word's box change only the Roman shown.
 - **Collocations**: `data/collocations.json` (`scripts/build_collocations.py`) holds neighbour rules for typed Roman
   (`collocSpelling` in `05-translit-helpers.js`). Judge changes with `scripts/colloc_benchmark.py` and `scripts/casual_roman_eval.js`
@@ -197,7 +200,8 @@ Design rules live in `docs/DESIGN_PRINCIPLES.md` — read it before touching any
 - `handleRoute` hides every `<section>` on the page when the route changes: markup inside a view uses `<div>`, never
   `<section>` (the Letters groups vanished on their own jump buttons). In-page jumps are a query (`?g=`), not a `#id` anchor.
 - Prefer a verse's **stored Roman** over `urduToRoman`, which is a letter map that cannot see short vowels
-  (`ban` → `bn`). Use `wordRomanMap(line, res)` or the corpus `ro` field.
+  (`ban` → `bn`). Use `wordRomanMap(line, res)` or the corpus `ro` field; for a line without one (526 of the poets' lines, Iqbal's most)
+  `getLineText(line, 'ro')`, which reads it with Scan's word reader.
 - Scan edits are a learner exercise, judged against the **original** bahr, even if the edited line fits another meter.
   Any new validator rule must cite a handbook section.
 - Every `.btn` and tag already has a flat style; adding a one-off high-specificity override (especially in

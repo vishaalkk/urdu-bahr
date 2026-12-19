@@ -133,7 +133,7 @@ ok(mHum.lines[0].out.ur === 'ہم پڑی' && mHum.lines[0].words[0].tier === 'kn
 // 15. Persian morphological compound decomposition (prefix + stem + enclitic copula/suffix)
 const mGarchiFa = build('Garchi man naalaaiqam lekin huzoor', { lang: 'fa' });
 ok(mGarchiFa.lines[0].out.fa === 'گرچه من نالایقم لیکن حضور', 'Garchi verse in Persian: ' + mGarchiFa.lines[0].out.fa);
-ok(mGarchiFa.lines[0].out.ro.includes('nā-lāyiq-am'), 'hyphenated morphemes in Roman: ' + mGarchiFa.lines[0].out.ro);
+ok(mGarchiFa.lines[0].out.ro.includes('nā-lāyiqam'), 'an ending is joined to its word, a prefix keeps its hyphen: ' + mGarchiFa.lines[0].out.ro);
 const wNa = mGarchiFa.lines[0].words[2];
 ok(wNa.tier === 'persian', 'naalaaiqam resolved as persian tier: ' + wNa.tier);
 const mGarchiUr = build('Garchi man naalaaiqam lekin huzoor');
@@ -626,6 +626,48 @@ const pChain = run('trBuild("chain").lines[0].words[0].pieces[0]');
 const cChaen = run(`trCustomChoice("chaen", ${J(pChain)})`);
 ok(cChaen && cChaen.ur === 'چین' && cChaen.ro === 'chaen', 'chaen typed for chain keeps چین with Roman chaen: ' + J(cChaen));
 ok(build('chain', { choices: { chain: cChaen } }).lines[0].out.ro === 'chaen', 'the kept Roman is shown');
+// 57. A classical Persian couplet, typed and in script. A listed word is not split (namāzī is namāz + the indefinite yā, "a prayer", not
+// nā- + maze); -yi is the iẓāfat after a vowel; مذہب has no ح; بہ از is bih az, "better than"; ابروی takes its iẓāfat by the meter
+const pkRo = build('Pesh-e-kham-e-abrū-yi butān sajda sujūdī\nDar mazhab-e-āshiq bih az īn nīst namāzī', { lang: 'fa' }).lines.map(l => l.out);
+ok(/ namāzī$/.test(pkRo[1].ro) && / نمازی$/.test(pkRo[1].ur), 'namāzī is not split: ' + pkRo[1].ro + ' | ' + pkRo[1].ur);
+ok(/mazhab-e/.test(pkRo[1].ro) && /maz\.hab/.test(pkRo[1].roRead), 'mazhab, not mazḥab; the reading keeps z and h apart: ' + pkRo[1].ro + ' | ' + pkRo[1].roRead);
+ok(/^پیشِ خمِ ابروئے بتان/.test(pkRo[0].ur) && /^پیشِ خمِ ابروی بتان/.test(pkRo[0].fa), 'abrū-yi butān: ' + pkRo[0].ur + ' | ' + pkRo[0].fa);
+const pkFa = build('پیش خم اَبروی بتان سجده سُجودی\nدر مذهب عاشق به از این نیست نمازی').lines.map(l => l.out);
+ok(pkFa[0].ro === 'pesh-e ḳham-e abrū-ye butān sajda sujūdī' && pkFa[1].ro === 'dar mazhab-e āshiq bih az īn nīst namāzī', 'the couplet from script: ' + pkFa.map(o => o.ro).join(' / '));
+const izYe = ['bu-ye gul', 'bu-yi gul', 'khana-ye dil'].map(t => build(t).lines[0].out.ur);
+ok(J(izYe) === J(['بوئے گل', 'بوئے گل', 'خانۂ دل']) && run(`lineScripts('bu-ye gul')`).ur === 'بوئے گل', '-ye / -yi are written as the iẓāfat, in Scan too: ' + J(izYe));
+const faListed = ['jahan', 'bashad', 'salam'].map(t => build(t, { lang: 'fa' }).lines[0].out.ro);
+ok(faListed.every(r => !/-/.test(r)), 'listed words in a Persian line are not split: ' + J(faListed));
+// one ending, one vowel: -ی reads -ī whether or not the list has the word with ے; -ے still reads -e
+const faYe = ['سجودی', 'نمازی', 'بیداری', 'کسی'].map(t => build(t, { input: 'fa' }).lines[0].out.ro), faYeUr = build('سجودے', { input: 'fa' }).lines[0].out.ro;
+ok(J(faYe) === J(['sujūdī', 'namāzī', 'bedārī', 'kasī']) && faYeUr === 'sujūde', '-ی is -ī, -ے is -e: ' + J(faYe) + ' ' + faYeUr);
+// verse's short and old forms (the Farsi app's "Reading classical Persian" lesson), from script and typed
+const faOld = { 'ای دل': 'ai dil', 'کرده ای': 'karda ī', 'کرده‌ای': 'karda-ī', 'آن به که': 'ān bih ki', 'زین': 'zīn', 'کز': 'kaz', 'ور': 'var', 'گر': 'gar', 'مه': 'mah', 'همی گویم': 'hamī goyam', 'مکن': 'makun', 'گفتا': 'guftā' };
+Object.entries(faOld).forEach(([t, want]) => { const got = build(t, { input: 'fa' }).lines[0].out.ro; ok(got === want, 'classical form ' + t + ': ' + got + ', not ' + want); });
+const faOldTyped = { 'ma-kun': 'مکن', 'ma-kon': 'مکن', 'ma-purs': 'مپرس', 'z-īn': 'زین', 'k-az': 'کز', 'v-az': 'وز', 'ze dil': 'ز دل', 'zi dil': 'ز دل' };
+Object.entries(faOldTyped).forEach(([t, want]) => { const got = build(t, { lang: 'fa' }).lines[0].out.fa; ok(got === want, 'typed classical form ' + t + ': ' + got + ', not ' + want); });
+ok(run(`lineScripts('ma-kun')`).ur === 'مکن', 'ma-kun in Scan too: ' + run(`lineScripts('ma-kun')`).ur);
+// 58. The Roman shows the word, not its parts: hamī (ہمی, the old می) is never ham-ī; a hyphen only where joining would misread, or as typed
+const faEnd = ['hami', 'hamii', 'farmudii', 'kitaabam', 'shabhaa', 'kitaab-am'].map(t => build(t, { lang: 'fa' }).lines[0].out.ro);
+ok(J(faEnd) === J(['hamī', 'hamī', 'farmūdī', 'kitābam', 'shab-hā', 'kitāb-am']), 'endings joined: ' + J(faEnd));
+// the list's a.a is aʿ closing a syllable, a real second vowel only before a doubled consonant or a written ہ
+const faAin = ['معنی', 'سعدی', 'یعنی', 'طمع', 'تعلق', 'صومعه', 'ساعت'].map(t => build(t, { input: 'fa' }).lines[0].out.ro);
+ok(J(faAin) === J(['maʿnī', 'saʿdī', 'yaʿnī', 'tamaʿ', 'taʿalluq', 'somaʿa', 'sāʿat']), 'ʿain after a: ' + J(faAin));
+// 59. A line its source gives no Roman or Devanagari for is read by Scan's word reader, everywhere a line is shown (reader, lists, drills):
+// short vowels, no Urdu letter left over, no list notation. (A stray Urdu letter once failed the Match drill, one random question in hundreds)
+const made = JSON.parse(run(`(function () {
+  var AR = /[\\u0600-\\u06ff\\u0750-\\u077f]/, n = 0, left = [], notation = [];
+  POETS_DATA.poets.forEach(function (p) { if (AR.test(p.hi || '')) left.push(p.hi); });
+  Object.keys(POETS_DATA.ghazals).forEach(function (k) { POETS_DATA.ghazals[k].forEach(function (g) { g.lines.forEach(function (l) {
+    if (l.ro && l.hi) return;
+    n++;
+    ['ro', 'hi'].forEach(function (s) { if (AR.test(getLineText(l, s)) || AR.test(drLineText(l, s))) left.push(l.ur); });
+    if (!l.ro && l.lang !== 'fa' && /[a-z]\\.[a-z]|aa|ii|uu|[A-Z;(]/.test(getLineText(l, 'ro'))) notation.push(getLineText(l, 'ro'));
+  }); }); });
+  return JSON.stringify({ n: n, left: left, notation: notation, iqbal: getLineText({ ur: 'کیا عشق ایک زندگی مستعار کا' }, 'ro') });
+})()`));
+ok(made.n > 0 && !made.left.length && !made.notation.length, `${made.n} lines without stored Roman or Devanagari: Urdu letters left in ${J(made.left.slice(0, 5))}, notation in ${J(made.notation.slice(0, 5))}`);
+ok(made.iqbal === 'kyā ʿishq ek zindagī mustaʿār kā', 'a line without Roman is read, not mapped letter by letter: ' + made.iqbal);
 console.log(bad ? `${bad} FAILED` : 'transcribe logic: all checks passed');
 process.exit(bad ? 1 : 0);
 

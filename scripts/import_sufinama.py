@@ -36,7 +36,7 @@ POET_METADATA = {
     'zaheen': {'name': 'Zaheen', 'full': 'Zaheen Shah Taji', 'ur': 'ذہین شاہ تاجی', 'hi': 'ज़हीन शाह ताजी'},
     'bedam': {'name': 'Bedam', 'full': 'Bedam Shah Warsi', 'ur': 'بیدم شاہ وارثی', 'hi': 'बेदम शाह वारसी'},
     'jami': {'name': 'Jami', 'full': 'Nur al-Din Abd al-Rahman Jami', 'ur': 'جامی', 'hi': 'जामी'},
-    'bu_ali': {'name': 'Bu Ali', 'full': 'Bu Ali Shah Qalandar', 'ur': 'بو علی شاہ قلندر', 'hi': 'बू علی शाह क़لंदर'},
+    'bu_ali': {'name': 'Bu Ali', 'full': 'Bu Ali Shah Qalandar', 'ur': 'بو علی شاہ قلندر', 'hi': 'बू अली शाह क़لंदर'},
     'khusrau_persian': {'name': 'Amir Khusrau', 'full': 'Hazrat Amir Khusrau (Persian)', 'ur': 'امیر خسرو (فارسی)', 'hi': 'अमीर ख़ुसरो (फ़ारसी)'},
     'khusrau_urdu': {'name': 'Amir Khusrau', 'full': 'Hazrat Amir Khusrau', 'ur': 'امیر خسرو', 'hi': 'अमीर ख़ुसरो'},
     # Sufinama's top 100 Persian qawwali (2026-10-08): category fa_<poet key in build_poets.py>

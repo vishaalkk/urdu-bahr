@@ -393,7 +393,7 @@ const UR_JOINED_AUX = /(\u06AF\u06CC\u0627|\u06AF\u0626\u06CC|\u06AF\u0626\u06D2
 const UR_WORD_EDGES = new RegExp('^([^' + AR_RANGE + ']*)([\\s\\S]*?)([^' + AR_RANGE + '\\u064B-\\u065F\\u0670]*)$');   // what is not a letter of the script
 function urduWordReading(word, literal, prev, next){
   const m = String(word || '').match(UR_WORD_EDGES);
-  const lead = m ? m[1] : '', trail = m ? m[3] : '', core = (m ? m[2] : String(word || '')).replace(/[\u0614]/g, '');   // \u0614 the pen-name mark
+  const lead = m ? m[1] : '', trail = m ? m[3] : '', core = (m ? m[2] : String(word || '')).replace(/\u0627\u0611/g, 'أ').replace(/[\u0610-\u061A]/g, '');   // \u0614 the pen-name mark and the honorifics; alif + \u0611 is a typo for أ (جراؑت)
   const wrap = r => ({ tier: r.tier, ascii: r.ascii, ro: lead + r.ro + trail, hi: lead + r.hi + trail });
   const viaAscii = (a, tier) => { try { const r = window.p_di.parse(a), h = window.p_hi.parse(a); return r ? { tier, ascii: a, ro: r, hi: h || '' } : null; } catch(e) { return null; } };
   if(!core) return { tier: 'plain', ro: String(word || ''), hi: String(word || '') };
@@ -480,7 +480,7 @@ function urduWordsToScripts(line){
   const ws = line.split(/\s+/).filter(Boolean);
   for(let i = 0; i < ws.length; i++){
     const w = ws[i], r = urduWordReading(w, literal, i ? ws[i - 1] : null, i < ws.length - 1 ? ws[i + 1] : null);
-    hi.push(r.hi); ro.push(r.ro);
+    hi.push(r.hi); ro.push(r.tier === 'persian' ? trFaSep(trFaRo(r.ro, w.replace(/\u0627\u0611/g, 'أ'))) : r.ro);   // the Persian list's notation in ours (jur.at: jurʾat)
   }
   return {hi:hi.join(' '), ro:ro.join(' ')};
 }

@@ -319,13 +319,8 @@ function drMatchPool() {
   }));
   return pool;
 }
-/* a line in the current script; a few Rekhta lines carry no Roman or Devanagari, so convert from the Urdu rather than show it unchanged */
-function drLineText(ln, cs) {
-  if (ln[cs]) return ln[cs];
-  if (cs === 'ro' && typeof urduToRoman === 'function') return urduToRoman(ln.ur);
-  if (cs === 'hi' && typeof urduToDevanagari === 'function') return urduToDevanagari(ln.ur);
-  return ln.ur;
-}
+/* a line in the current script; a few lines carry no Roman or Devanagari, which getLineText reads from the Urdu */
+function drLineText(ln, cs) { return ln[cs] || getLineText(ln, cs) || ln.ur; }
 function drMatchLineHTML(ln) {
   const cs = (typeof currentScript !== 'undefined') ? currentScript : 'ur';
   const cls = cs === 'ur' ? 'urdu' : (cs === 'hi' ? 'deva' : '');

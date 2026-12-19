@@ -59,8 +59,9 @@ function trToModernRo(ro) {
     return w.split('-').map(trModernWord).join('-');
   }).join(' ');
 }
-/* a Persian word's Classical Roman (Steingass's): the stored reading's ñ, the nūn the meter does not count, written n (jāñ → jān) */
-function trFaClassical(ro) { return String(ro || '').replace(/ñ/g, 'n'); }
+/* a Persian word's Classical Roman (Steingass's): the stored reading's ñ, the nūn the meter does not count, written n (jāñ → jān), and
+   its separating dot dropped (maz.hab → mazhab) */
+function trFaClassical(ro) { return trFaSep(ro).replace(/ñ/g, 'n'); }
 function trStyleRo(ro) {
   if (TR.style !== 'modern' || !ro) return ro;
   return trToModernRo(ro);
@@ -119,7 +120,7 @@ function trRomanWords(raw, o) {
     u.forEach(function (ti, k) {
       var core = toks[ti].core;
       var faWhole = (typeof tryFaDecompose === 'function') ? tryFaDecompose(core) : null;
-      if (faWhole && faWhole.sfx && core.includes('-')) {
+      if (faWhole && (faWhole.sfx || faWhole.whole) && core.includes('-')) {
         srcPieces.push(core);
         tokOf.push({ ti: ti, j: 0, hyph: false, joiner: false, faWhole: faWhole });
       } else {
@@ -145,7 +146,7 @@ function trRomanWords(raw, o) {
         if (t.faWhole) {
           tier = 'persian';
           w.pieces.push({ src: p, ascii: ap[k], tier: tier, key: p.toLowerCase(), fixed: { ur: t.faWhole.ur, ro: t.faWhole.ro, hi: t.faWhole.hi, decomp: t.faWhole } });
-        } else if (t.joiner && /^(e|ye|o)$/i.test(p)) {
+        } else if (t.joiner && /^(e|y[ei]|o)$/i.test(p)) {
           tier = 'conn';   // a standalone e / o that Scan's pipeline joins to its neighbour
           w.pieces.push({ src: p, ascii: ap[k], tier: tier, key: p.toLowerCase() });
         } else {
@@ -171,7 +172,7 @@ function trMarkedAscii(core, ascii) {
    one Scan's word map first; the letter map is the last resort. A written iẓāfat (zer, ۂ) shows as -e, as in faLineScripts. */
 function trArabicWord(core, lang, prev, next) {
   var literal = /[\u064B-\u065F\u0670]/.test(core), known = (typeof wordAscii === 'function') && wordAscii(core, literal);
-  var fa = (typeof faWordScripts === 'function' && lang === 'fa' && !PA_LETTER.test(core)) ? faWordScripts(core) : null;
+  var fa = (typeof faWordScripts === 'function' && lang === 'fa' && !PA_LETTER.test(core)) ? (faContextWord(core, prev, next) || faWordScripts(core)) : null;
   var r;
   if (fa && fa.ro) r = { tier: 'persian', ro: trFaRo(fa.ro, core), hi: fa.hi || '' };
   else {
@@ -199,8 +200,8 @@ function trScriptWords(raw, o) {
     } else {
       var parts = e.core.split('\u200c').filter(Boolean);   // صاحب‌دلان: two words, one compound
       w.zwnj = parts.length > 1;
-      parts.forEach(function (part) {
-        var r = trArabicWord(part, lang, core(toks[ti - 1]), core(toks[ti + 1]));
+      parts.forEach(function (part, pi) {
+        var r = trArabicWord(part, lang, pi ? parts[pi - 1] : core(toks[ti - 1]), pi < parts.length - 1 ? parts[pi + 1] : core(toks[ti + 1]));
         w.pieces.push({ src: part, tier: r.tier, key: part, fixed: r.fixed, script: true });
       });
     }
@@ -461,8 +462,8 @@ function trBuild(text, opts) {
             }
           }
           if (!scripted && !p.opaque) {
-            if (lineLang === 'fa' && p.src.toLowerCase() === 'man') {
-              var mHits = trFaHits('man');
+            if (lineLang === 'fa' && /^(man|z[ei])$/i.test(p.src)) {   // ze, zi: verse's short az (ز), not Urdu's ذی
+              var mHits = trFaHits(p.src.toLowerCase() === 'man' ? 'man' : 'za');
               if (mHits.length) {
                 p.fixed = { ur: mHits[0].ur, ro: mHits[0].ro, hi: mHits[0].hi };
                 p.baseTier = p.tier; p.tier = 'persian';
@@ -483,8 +484,10 @@ function trBuild(text, opts) {
                 p.baseTier = p.tier; p.tier = 'persian';
                 p.def = { fixed: p.fixed };
               } else {
-                var decomp = tryFaDecompose(p.src.toLowerCase());
-                if (decomp && (p.tier === 'guess' || lineLang === 'fa')) {
+                /* prefix + stem + suffix only for a word no list has: a listed word is not taken apart (namāzī is نمازی, "a prayer",
+                   not nā- + maze; jahān is جہان, not jāh-ān) */
+                var decomp = /^(known|poets|loose)$/.test(p.tier) ? null : tryFaDecompose(p.src.toLowerCase());
+                if (decomp) {
                   var chosenUr = (lineLang === 'fa' && decomp.fa) ? decomp.fa : decomp.ur;
                   var chosenRo = (lineLang === 'fa' && decomp.roFa) ? decomp.roFa : decomp.ro;
                   p.fixed = { ur: chosenUr, ro: chosenRo, hi: decomp.hi, decomp: decomp };
@@ -567,7 +570,12 @@ function trFaMeterIzafat(lines) {
     if (TR_IZ_CACHE[key]) return Object.assign({ l: l, ws: ws }, TR_IZ_CACHE[key]);
     var res, reach = {};
     try { res = ScanFa.scanLine(faScanText(l.src)); } catch (e) { return null; }
-    var slots = faIzafatSlots(ws.map(function (w) { return faScanSpelling(w.pieces.map(function (p) { return p.src; }).join('')); }))
+    /* ابروی, روی, جای: the ی after the vowel is the iẓāfat's own letter, or the noun's old full form (rūy). The reading leaves it
+       out (abrū), so the word can take the iẓāfat and the meter says which it is */
+    var slots = faIzafatSlots(ws.map(function (w) {
+      var u = faScanSpelling(w.pieces.map(function (p) { return p.src; }).join(''));
+      return /[āū]$/.test(w.out.roRead) ? u.replace(/([اآو])ئے$/, '$1') : u;
+    }))
       .filter(function (i) { return !/[،,؛;:!?؟.۔]/.test(ws[i].trail || ''); });   // a pause ends the phrase: no iẓāfat before it
     var sets = [[]];
     slots.forEach(function (i) { sets = sets.concat(sets.filter(function (x) { return x.length < 3; }).map(function (x) { return x.concat(i); })); });
@@ -600,7 +608,7 @@ function trFaMeterIzafat(lines) {
     var at = best.g.map(function (id) { return x.reach[id]; }).filter(Boolean).sort(function (a, b) { return a.length - b.length; })[0];
     if (!at || !at.length) return;
     at.forEach(function (i) {
-      var w = x.ws[i], read = roOf([w], [0]), ur = /ہ$/.test(w.out.ur) ? w.out.ur.replace(/ہ$/, 'ۂ') : w.out.ur + 'ِ';
+      var w = x.ws[i], read = roOf([w], [0]), ur = /ہ$/.test(w.out.ur) ? w.out.ur.replace(/ہ$/, 'ۂ') : /[اآو](ی|ئے)$/.test(w.out.ur) && /[āū]$/.test(w.out.roRead) ? w.out.ur : w.out.ur + 'ِ';
       w.out.roRead = read; w.out.roClass = trFaClassical(read); w.out.rom = trToModernRo(w.out.roClass); w.out.ro = trStyleRo(w.out.roClass);
       w.out.hi = (w.out.hi || '') + '-ए'; w.out.ur = ur; w.out.fa = trUrToFa(ur); w.izMeter = true;
     });
@@ -614,7 +622,12 @@ function trFaMeterIzafat(lines) {
 function trWordOut(w) {
   if (w.plain) return { ro: w.plainText, hi: w.plainText, ur: w.plainText, fa: w.plainText };
   var ps = w.pieces, o;
-  if (!ps.some(function (p) { return p.fixed; })) { o = asciiToScripts(ps.map(function (p) { return p.ascii; }).join('-')); o.fa = trUrToFa(o.ur); return o; }
+  if (!ps.some(function (p) { return p.fixed; })) {
+    o = asciiToScripts(ps.map(function (p) { return p.ascii; }).join('-'));
+    /* Persian writes the iẓāfat after ā / ū with a bare ی (بوی گل), Urdu with ئے (بوئے گل) */
+    o.fa = trUrToFa(ps.some(function (p) { return p.tier === 'conn' && /^(e|y[ei])$/i.test(p.src); }) ? o.ur.replace(/([اآو])ئے(?= |$)/g, '$1ی') : o.ur);
+    return o;
+  }
   var parts = ps.map(function (p) {
     if (p.fixed) return { ro: p.fixed.ro, hi: p.fixed.hi || asciiToScripts(romanToAscii(p.fixed.ro)).hi, ur: p.fixed.ur || asciiToScripts(romanToAscii(p.fixed.ro)).ur, fa: p.fixed.fa || (p.fixed.decomp && p.fixed.decomp.fa) || trUrToFa(p.fixed.ur), conn: false };
     var t = asciiToScripts(p.ascii);
@@ -623,7 +636,7 @@ function trWordOut(w) {
   var ur = '', fa = '';
   parts.forEach(function (p, i) {
     if (w.zwnj && i > 0) { ur += '\u200c'; fa += '\u200c'; }
-    if (p.conn && /^y?e$/.test(p.src) && ur) {
+    if (p.conn && /^(e|y[ei])$/.test(p.src) && ur) {
       if (/[ہه]$/.test(ur)) {
         ur = ur.replace(/[ہه]$/, 'ۂ ');
         fa = fa.replace(/[ہه]$/, 'هٔ ');
@@ -729,7 +742,7 @@ function trWordHtml(w, li, wi, script, useClassRo) {
 
 /* what a candidate looks like inside its button */
 function trCandHtml(c, script) {
-  var ro = escapeHtml(c.ro || '');
+  var ro = escapeHtml(trFaSep(c.ro));
   var ur = escapeHtml(c.ur ? (script === 'fa' ? trUrToFa(c.ur) : trUrSpelling(c.ur)) : '');
   var hi = escapeHtml(c.hi || '');
 

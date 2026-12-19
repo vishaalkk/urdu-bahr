@@ -600,14 +600,21 @@ function trUrSpelling(w) {
   return String(w || '').replace(/[يى]/g, 'ی').replace(/ك/g, 'ک').replace(/[هۀة]/g, function (c) { return c === 'ه' ? 'ہ' : 'ۂ'; });
 }
 /* the Persian list's Roman (Sufinama's notation) in ours: its dots as ʿ ʾ, its doubled long vowels (iiñ, aab) as ā ī ū. Its ñ is kept:
-   it marks the nūn the meter does not count after a long vowel (jāñ: one long syllable), which the Classical style drops (trFaClassical) */
+   it marks the nūn the meter does not count after a long vowel (jāñ: one long syllable), which the Classical style drops
+   (trFaClassical). Its .h is ح only where the word is spelled with one; else the dot keeps a plain h apart from the letter before
+   (maz.hab مذہب, not zh ژ): kept in the reading, since the meter needs it, and dropped for show (trFaSep) */
 function trFaRo(ro, ur) {
-  var s = String(ro || '').replace(/aa/g, 'ā').replace(/ii/g, 'ī').replace(/uu/g, 'ū').replace(/kH/g, 'ḳh').replace(/gH/g, 'ġh').replace(/zH/g, 'zh').replace(/\.h/g, 'ḥ');
-  var ain = /ع/.test(ur || ''), ham = /[ئءؤ]/.test(ur || '');
-  if (ain && !ham) return s.replace(/\./g, 'ʿ');
-  if (ham && !ain) return s.replace(/\./g, 'ʾ');
+  var s = String(ro || '').replace(/aa/g, 'ā').replace(/ii/g, 'ī').replace(/uu/g, 'ū').replace(/kH/g, 'ḳh').replace(/gH/g, 'ġh').replace(/zH/g, 'zh');
+  if (!ur || /ح/.test(ur)) s = s.replace(/\.h/g, 'ḥ');
+  /* its a.a is the aʿ of a closed syllable (ma.anī معنی maʿnī, sa.adī saʿdī, tama.a طمع tamaʿ), not a second vowel; a doubled
+     consonant after it, or a written ہ, says the vowel is real (ta.alluq taʿalluq, soma.a صومعہ somaʿa) */
+  if (/ع/.test(ur || '')) s = s.replace(/a\.a(?=([bcdfgjklmnpqrstvyzḳġñ]h?)(?!\1))/g, 'aʿ').replace(/a\.a$/, /ع[ہه]$/.test(ur) ? 'aʿa' : 'aʿ');
+  var ain = /ع/.test(ur || ''), ham = /[ئءؤأ]/.test(ur || '');
+  if (ain && !ham) return s.replace(/\.(?!h)/g, 'ʿ');
+  if (ham && !ain) return s.replace(/\.(?!h)/g, 'ʾ');
   return s.replace(/\.(e|ī|ii|ai)/g, 'ʾ$1').replace(/\.([aiuāū])/g, 'ʿ$1');
 }
+function trFaSep(ro) { return String(ro || '').replace(/\.hā(?=$|[\s-])/g, '-hā').replace(/\.h/g, 'h'); }   // the plural keeps a hyphen: shab-hā, not bh
 
 var TR_FA_INDEX = null;
 function trFaIndex() {
@@ -618,9 +625,12 @@ function trFaIndex() {
     var e = lex[ur];
     if (!e || !e[0]) return;
     var ro = trFaRo(e[0], ur);
+    if (/[āū]$/.test(ro) && /[اآو]ئے$/.test(ur)) ur = ur.slice(0, -2);   // ابروئے read abrū: the list's iẓāfat spelling of ابرو
     var k0 = casualKey(ro, 0), k1 = casualKey(ro, 1);
-    if (k0) (TR_FA_INDEX.strict[k0] || (TR_FA_INDEX.strict[k0] = [])).push({ ur: ur, ro: ro, hi: e[1] || '', n: e[2] || 0 });
-    if (k1) (TR_FA_INDEX.loose[k1] || (TR_FA_INDEX.loose[k1] = [])).push({ ur: ur, ro: ro, hi: e[1] || '', n: e[2] || 0 });
+    var hit = { ur: ur, ro: ro, hi: e[1] || '', n: e[2] || 0 }, put = function (t, k) { if (k && (t[k] || (t[k] = [])).indexOf(hit) < 0) t[k].push(hit); };
+    put(TR_FA_INDEX.strict, k0); put(TR_FA_INDEX.loose, k1);
+    var open = ro.replace(/aʿ(?![aeiouāīū])/g, 'aʿa');   // most people type the ʿ as a vowel: saadi, yaani
+    if (open !== ro) { put(TR_FA_INDEX.strict, casualKey(open, 0)); put(TR_FA_INDEX.loose, casualKey(open, 1)); }
   });
   Object.keys(TR_FA_INDEX.strict).forEach(function (k) { TR_FA_INDEX.strict[k].sort(function (a, b) { return b.n - a.n; }); });
   Object.keys(TR_FA_INDEX.loose).forEach(function (k) { TR_FA_INDEX.loose[k].sort(function (a, b) { return b.n - a.n; }); });
@@ -682,16 +692,18 @@ function scholarRoToAscii(ro, ur) {
     .replace(/w/g, 'v');
   if (ur && /[ہه]$/.test(ur) && /a$/.test(s)) s = s.slice(0, -1) + 'ah';
   if (ur && /[ءؤ]$/.test(ur) && /\)\)$/.test(s)) s = s.slice(0, -2);
-  return s;
+  return s.replace(/\.h/g, "'h");   // the Persian list's maz.hab: Pritchett's nak'hat
 }
 
-/* an ASCII-scheme string in the three scripts (Pue's parsers); '' for a script whose parser is missing or fails */
+/* an ASCII-scheme string in the three scripts (Pue's parsers); '' for a script whose parser is missing or fails. An iẓāfat typed
+   -ye or -yi (the same joiner after a vowel: abrū-yi butān, ḳhudā-ye man) is written as -e is, ابروئے بتاں, not as a word یے / یی;
+   the Roman keeps it as typed */
 function asciiToScripts(asc) {
-  var out = { ur: '', hi: '', ro: '' };
+  var out = { ur: '', hi: '', ro: '' }, iz = String(asc || '').replace(/-y[ei](?=[-\s]|$)/g, '-e');
   [['ur', 'p_ur'], ['hi', 'p_hi'], ['ro', 'p_di']].forEach(function (pair) {
     try {
       var obj = (typeof window !== 'undefined' && window[pair[1]]) || (typeof globalThis !== 'undefined' && globalThis[pair[1]]);
-      if (obj && typeof obj.parse === 'function') out[pair[0]] = obj.parse(asc);
+      if (obj && typeof obj.parse === 'function') out[pair[0]] = obj.parse(pair[0] === 'ro' ? asc : iz);
     } catch (e) {}
   });
   out.ur = out.ur.replace(/\|/g, '');   // a stem | ending join (formJoin): two letters, not a tashdid
@@ -731,8 +743,10 @@ function resolveFaStem(core) {
 }
 
 /* One Persian prefix / stem / suffix split → its Urdu, Fārsī (plain and ZWNJ), Roman, Devanagari and ASCII. pfx, sfx: rows of
-   RO_FA_PREFIXES / RO_FA_SUFFIXES or null. lāʾiq is written لایق in Fārsī. */
-function faAffix(pfx, st, stemStr, sfx) {
+   RO_FA_PREFIXES / RO_FA_SUFFIXES or null. lāʾiq is written لایق in Fārsī. The Roman joins an ending to its word, as the corpora
+   do (farmūdī, kitābam, kudāmast), and keeps a hyphen after a vowel or a silent h (karda-am), before -hā (shab-hā, not bh), after a
+   prefix (nā-lāyiqam), and where one was typed (hyph); the parts themselves are in morph, for the word panel */
+function faAffix(pfx, st, stemStr, sfx, hyph) {
   var laiq = /l[aā]+[yi]*q/i.test(stemStr), faStem = laiq ? 'لایق' : trUrToFa(st.ur);
   var pUr = pfx ? pfx[1] : '', pFa = trUrToFa(pUr), pAsc = !pfx ? '' : (pfx[0] === 'na' || pfx[0] === 'naa') ? 'naa' : pfx[0];
   var stemAsc = laiq ? 'laa))iq' : (st.ascii || st.stem), r = { stem: st.ro, stemUr: st.ur };
@@ -751,18 +765,38 @@ function faAffix(pfx, st, stemStr, sfx) {
   else { u = sfx[1]; f = trUrToFa(sfx[1]); z = '‌' + f; a = sfx[0]; }
   var pRo = pfx ? pfx[2] + '-' : '';
   r.ur = pUr + st.ur + u; r.fa = pFa + faStem + f; r.zwnj = pFa + faStem + z;
-  r.ro = pRo + st.ro + '-' + sfx[2]; r.roFa = pRo + (laiq ? 'lāyiq' : st.ro) + '-' + sfx[2];
-  r.hi = pfx ? pfx[3] + '-' + st.hi + '-' + sfx[3] : (st.hi ? st.hi + '-' + sfx[3] : '');
+  var join = !hyph && !isHeh && !/^ha/.test(sfx[0]) && /[^aeiouāīūâêîôûʿʾ]$/i.test(st.ro);
+  var sRo = join ? (sfx[0] === 'ast' ? 'ast' : sfx[2]) : '-' + sfx[2], sHi = join ? (isI ? 'ी' : sfx[3]) : '-' + sfx[3];
+  r.ro = pRo + st.ro + sRo; r.roFa = pRo + (laiq ? 'lāyiq' : st.ro) + sRo;
+  r.hi = pfx ? pfx[3] + '-' + st.hi + sHi : (st.hi ? st.hi + sHi : '');
   r.sfx = sfx[2]; r.morph = pRo.replace('-', ' + ') + st.ro + ' + ' + sfx[2]; r.ascii = pAsc + stemAsc + a;
   return r;
+}
+
+/* Verse's forms typed with a hyphen, which Persian writes as one word (whole: read as one, not piece by piece): the old "don't",
+   ma- + a verb (ma-kun مکن; only where the list or the verb table has the word, so mā-sivā stays ماسوا), and az / kih / va cut to one
+   letter before a vowel (z-īn زین "from this", k-az کز, v-az وز) */
+function faVerseForm(plain) {
+  var m = /^ma-([^-]{2,})$/.exec(plain), st, w, r, h;
+  if (m) for (w of [m[1], m[1].replace(/o/g, 'u')]) {
+    if (!(st = resolveFaStem(w)) || !(faLex['م' + faKey(st.ur)] || FA_VERB_SET.has('م' + faKey(st.ur)))) continue;
+    r = faAffix(['ma', 'م', 'ma', 'म'], st, w, null); r.zwnj = r.fa; r.whole = true;
+    return r;
+  }
+  m = /^([zkv])-(az|[aā]+n|[iī]+n|[uū]+|ar|andar)$/.exec(plain);
+  h = m && trFaHits(m[1] + m[2])[0];
+  return h ? { ur: h.ur, fa: trUrToFa(h.ur), ro: h.ro, hi: h.hi, ascii: scholarRoToAscii(h.ro, h.ur), whole: true,
+    morph: { z: 'az', k: 'kih', v: 'va' }[m[1]] + ' + ' + m[2] } : null;
 }
 
 /* A Persian word typed in Roman as prefix + stem + suffix (naalaaiqam), prefix + stem (naadaan) or stem + suffix (dilam,
    farmuda-i), the stem found by resolveFaStem */
 function tryFaDecompose(plain) {
   if (!plain || plain.length < 3) return null;
-  if (/(?:^|[-_])(?:e|ye|o)(?:[-_]|$)/i.test(plain)) return null;
-  var raw = plain.toLowerCase().replace(/[-_]/g, ''), st, stem, i, j, pfx, sfx;
+  if (/(?:^|[-_])(?:e|y[ei]|o)(?:[-_]|$)/i.test(plain)) return null;
+  var old = faVerseForm(plain.toLowerCase());
+  if (old) return old;
+  var raw = plain.toLowerCase().replace(/[-_]/g, ''), hyph = /[-_]/.test(plain), st, stem, i, j, pfx, sfx;
   for (i = 0; i < RO_FA_PREFIXES.length; i++) {
     pfx = RO_FA_PREFIXES[i];
     if (raw.length <= pfx[0].length + 3 || raw.indexOf(pfx[0]) !== 0) continue;
@@ -771,7 +805,7 @@ function tryFaDecompose(plain) {
       sfx = RO_FA_SUFFIXES[j];
       if (rem.length <= sfx[0].length + 2 || rem.slice(-sfx[0].length) !== sfx[0]) continue;
       stem = rem.slice(0, -sfx[0].length);
-      if ((st = resolveFaStem(stem))) return faAffix(pfx, st, stem, sfx);
+      if ((st = resolveFaStem(stem))) return faAffix(pfx, st, stem, sfx, hyph);
     }
     if (rem.length >= 2 && (st = resolveFaStem(rem))) return faAffix(pfx, st, rem, null);
   }
@@ -780,7 +814,7 @@ function tryFaDecompose(plain) {
     if (raw.length <= sfx[0].length + 2 || raw.slice(-sfx[0].length) !== sfx[0]) continue;
     stem = raw.slice(0, -sfx[0].length);
     if (sfx[0] === 'at' && stem.length < 4 && !plain.includes('-')) continue;
-    if ((st = resolveFaStem(stem))) return faAffix(null, st, stem, sfx);
+    if ((st = resolveFaStem(stem))) return faAffix(null, st, stem, sfx, hyph);
   }
   return null;
 }
@@ -924,7 +958,7 @@ function tryUrMorphDecompose(plain) {
    letter rules). casualRomanLine takes .s; the Transcribe view (src/js/24-transcribe.js) also shows .tier. */
 function casualPiece(piece, i, tokHasHyphen, prev, next) {
   const plain = piece.toLowerCase().replace(/[āáâ]/g, 'ā').replace(/[īíî]/g, 'ī').replace(/[ūúû]/g, 'ū');
-  if (i > 0 && (plain === 'e' || plain === 'ye' || plain === 'o')) return { s: piece, tier: 'conn' };
+  if (i > 0 && (plain === 'e' || plain === 'ye' || plain === 'yi' || plain === 'o')) return { s: piece, tier: 'conn' };   // -yi: ALA-LC's iẓāfat after a vowel (-yī is the indefinite yā)
   if (tokHasHyphen && i === 0) {
     if (plain === 'na' || plain === 'naa') return { s: 'naa', tier: 'known' };
     if (plain === 'bah') return { s: 'bah', tier: 'known' };
@@ -1027,7 +1061,7 @@ function casualRomanLine(line) {
     const hyph = tok.includes('-');
     if (hyph) {
       const faWhole = (typeof tryFaDecompose === 'function') ? tryFaDecompose(tok) : null;
-      if (faWhole && faWhole.sfx && faWhole.ascii) return faWhole.ascii;
+      if (faWhole && (faWhole.sfx || faWhole.whole) && faWhole.ascii) return faWhole.ascii;
     }
     return tok.split('-').map((piece, i) => casualPiece(piece, i, hyph, prev, next).s).join('-');
   }).join('');
@@ -1734,10 +1768,22 @@ const FA_PREFIX = [['نمی', 'namī-', 'नमी-'], ['می', 'mī-', 'मी-
    participle's -a (کردہ karda, شدہ shuda) */
 const FA_SUFFIX = [['ئے', '', ''], ['ہا', '-hā', '-हा'], ['ہای', '-hā-e', '-हा-ए'], ['ان', 'ān', 'ान'], ['یم', 'īm', 'ीम'], ['ید', 'īd', 'ीद'], ['ہ', 'a', 'ः'],
   ['ند', 'and', 'न्द'], ['ست', 'st', 'स्त'], ['ام', 'am', 'म'], ['م', 'am', 'म'], ['ش', 'ash', 'श'], ['ت', 'at', 'त'], ['ی', 'ī', 'ी']];
-/* exact spelling first; then the other final yeh (Iranian ی for Urdu ے, and back) */
+/* exact spelling first; then the other final yeh (Iranian ی for Urdu ے, and back). Written ی, the ending reads -ī even when the list
+   has the word only with ے (سجودی sujūdī, its سجودے sujūde), as it does for a word the list lacks (نمازی namāzī): one ending, one
+   vowel, and بیداری is bedārī. Two-letter words (بی be, نی) and an iẓāfat's ی after a vowel (ابروی abrū) keep the list's reading */
 function faLookup(k) {
+  const swap = !faLex[k] && k.length > 2 && /ی$/.test(k) && faLex[k.slice(0, -1) + 'ے'];
+  if (swap && /[^aeiouāīūʾ.]e$/.test(swap[0])) return { ro: swap[0].slice(0, -1) + 'ī', hi: (swap[1] || '').replace(/े$/, 'ी') };
   const e = faLex[k] || (/ی$/.test(k) && faLex[k.slice(0, -1) + 'ے']) || (/ے$/.test(k) && faLex[k.slice(0, -1) + 'ی']);
   return e ? { ro: e[0], hi: e[1] || '' } : null;
+}
+/* a Persian word its neighbours decide: بہ before از / ز / کہ is bih, "better" (better than, better that: never the preposition ba
+   there), and ای is the caller's ai, "O", unless it ends a participle (کردہ ای karda ī, "you have done") */
+function faContextWord(w, prev, next) {
+  const k = faKey(w), p = faKey(prev), n = faKey(next);
+  if (k === 'بہ' && /^(از|ز|کہ)$/.test(n)) return { ro: 'bih', hi: 'बिह' };
+  if (k === 'ای' && !(/ہ$/.test(p) && !/^(کہ|بہ)$/.test(p))) return { ro: 'ai', hi: 'ऐ' };
+  return null;
 }
 function faWordScripts(w) {
   const k = faKey(w);
@@ -1805,9 +1851,10 @@ function faArabicAt(words, i) {
 function faLineScripts(line) {
   const hi = [], ro = [];
   let known = 0, n = 0;
-  const one = w => {
+  const one = (w, prev, next) => {
+    w = w.replace(/ۀ/g, 'ۂ');   // the Iranian sign for the same iẓāfat (جادۀ)
     n++;
-    const fa = faWordScripts(w);
+    const fa = faContextWord(w, prev, next) || faWordScripts(w);
     let r = fa && fa.ro, h = fa && fa.hi;
     if (fa) known++;
     if (!r || !h) {
@@ -1823,7 +1870,7 @@ function faLineScripts(line) {
   for (let i = 0; i < words.length; i++) {
     const ar = faArabicAt(words, i);
     if (ar) { ro.push(ar.ro); hi.push(ar.hi); n += ar.keys.length; known += ar.keys.length; i += ar.keys.length - 1; continue; }
-    const parts = words[i].split('\u200c').filter(Boolean).map(one);   // صاحب‌دلان: two words, one compound
+    const parts = words[i].split('\u200c').filter(Boolean).map((p, j, a) => one(p, j ? a[j - 1] : words[i - 1], j < a.length - 1 ? a[j + 1] : words[i + 1]));   // صاحب‌دلان: two words, one compound
     let r = parts.map(p => p[0]).join('-'), h = parts.map(p => p[1]).join('-');
     /* Sufinama joins these particles to the next word: ba-qatl, za-dastam, be-niyāz */
     /* … and an iẓāfat to the word it joins: qatl-e-man */
@@ -2225,7 +2272,7 @@ function urduGuessAscii(word) {
   return out || null;
 }
 
-const FA_LINE_SCRIPTS = new WeakMap();
+const MADE_LINE_SCRIPTS = new WeakMap();
 /* A verse line in one script, as { text, approx } (approx: read off Urdu script, which does not write short vowels).
    getLineDisplay is its HTML (the text escaped, the "approximate" tag after it); getLineText the plain text, for a caller
    that escapes or wraps the words itself. */
@@ -2247,12 +2294,19 @@ function lineDisplayParts(lineObj, script) {
   }
   /* A Persian line Sufinama gave no Roman for: read it with the Persian word list (once per line), not the letter map */
   if(lineObj.lang === 'fa' && lineObj.ur && (!lineObj.ro || !lineObj.hi) && (script === 'ro' || script === 'hi') && typeof faLineScripts === 'function') {
-    let fa = FA_LINE_SCRIPTS.get(lineObj);
-    if(!fa) { fa = faLineScripts(lineObj.ur); FA_LINE_SCRIPTS.set(lineObj, fa); }
+    let fa = MADE_LINE_SCRIPTS.get(lineObj);
+    if(!fa) { fa = faLineScripts(lineObj.ur); MADE_LINE_SCRIPTS.set(lineObj, fa); }
     const ro = lineObj.ro || fa.ro, hi = lineObj.hi || fa.hi;
     return part(script === 'hi' ? hi : ro, lineObj.isApprox || fa.known < fa.words);
   }
   const isNovelUr = lineObj.isApprox;
+  /* an Urdu line its source gives no Roman or Devanagari for (18 of Iqbal's ghazals): read word by word as Scan reads it (once per
+     line), not by the letter map, which cannot see a short vowel (zindagī, not zndgī) */
+  if((script === 'ro' || script === 'hi') && !lineObj[script] && lineObj.ur && typeof urduWordsToScripts === 'function') {
+    let made = MADE_LINE_SCRIPTS.get(lineObj);
+    if(!made) { made = urduWordsToScripts(lineObj.ur) || {}; MADE_LINE_SCRIPTS.set(lineObj, made); }
+    if(made[script]) return part(made[script], true);
+  }
   if(script === 'ascii') return part(lineObj.ascii || lineObj.ro || lineObj.ur, isNovelUr);
   if(script === 'hi') return part(lineObj.hi || urduToDevanagari(lineObj.ur) || lineObj.ascii, isNovelUr || (!lineObj.hi && lineObj.ur));
   if(script === 'ro') return part(lineObj.ro || urduToRoman(lineObj.ur) || lineObj.ascii, isNovelUr || (!lineObj.ro && lineObj.ur));

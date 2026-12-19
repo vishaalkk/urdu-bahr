@@ -94,7 +94,7 @@ POETS = {
     'zaheen':         ('Zaheen', 'Zaheen Shah Taji', 'ذہین', 'ज़हीन', ['Zaheen Shah Taji', 'Zaheen Taji', 'Baba Zaheen Shah Taji']),
     'bedam':          ('Bedam', 'Bedam Shah Warsi', 'بیدم', 'बेदम', ['Bedam Shah Warsi', 'Bedam Warsi']),
     'jami':           ('Jami', 'Nur al-Din Abd al-Rahman Jami', 'جامی', 'जामी', ['Maulana Jami', 'Abdur Rahman Jami', 'Nur al-Din Abd al-Rahman']),
-    'bu_ali':         ('Bu Ali', 'Bu Ali Shah Qalandar', 'بو علی', 'बू علی', ['Sharafuddin Bu Ali Qalandar', 'Bu Ali Qalandar', 'Bu Ali Shah']),
+    'bu_ali':         ('Bu Ali', 'Bu Ali Shah Qalandar', 'بو علی', 'बू अली', ['Sharafuddin Bu Ali Qalandar', 'Bu Ali Qalandar', 'Bu Ali Shah']),
     'khusrau':        ('Khusrau', 'Amir Khusrau', 'خسرو', 'ख़ुसरो', ['Hazrat Amir Khusrau', 'Amir Khusro', "Ab'ul Hasan Yamin al-Din Khusrow", 'Amir Khusrow']),
     # Persian kalaam: Sufinama's top 100 Persian qawwali (category fa_<key> in data/sufinama_manifest.json)
     'hafiz':          ('Hafiz', 'Hafiz Shirazi', 'حافظ', 'हाफ़िज़', ['Hafez', 'Khwaja Hafiz Shirazi']),
